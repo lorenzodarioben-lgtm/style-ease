@@ -195,11 +195,6 @@ describe('catalog utilities', function () {
       })
     ).toEqual([2, 1]);
     expect(
-      sortProducts(list, 'rating').map(function (item) {
-        return item.id;
-      })
-    ).toEqual([2, 1]);
-    expect(
       sortProducts(list, 'name').map(function (item) {
         return item.id;
       })

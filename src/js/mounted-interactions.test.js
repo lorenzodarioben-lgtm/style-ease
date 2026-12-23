@@ -123,7 +123,8 @@ describe('mounted storefront interactions', function () {
     });
     var comparisonLink = wrapper.find('a[href="/compare"]');
 
-    expect(comparisonLink.text()).toBe('Compare (2)');
+    expect(comparisonLink.text()).toContain('Compare');
+    expect(comparisonLink.get('.menu-count').attributes('data-count')).toBe('2');
     expect(comparisonLink.attributes('aria-label')).toBe('Compare styles, 2 styles selected');
 
     wrapper.unmount();
@@ -211,7 +212,7 @@ describe('mounted storefront interactions', function () {
       }
     });
 
-    await wrapper.get('[aria-label="Save Angular Jacket for later"]').trigger('click');
+    await wrapper.get('[aria-label="Save for later: Angular Jacket"]').trigger('click');
     expect(wrapper.emitted('save-cart-item-for-later')).toEqual([[0]]);
     expect(wrapper.findAll('.cart-item')).toHaveLength(1);
 

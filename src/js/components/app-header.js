@@ -12,10 +12,6 @@ export default {
       type: Number,
       default: 0
     },
-    isCartBumping: {
-      type: Boolean,
-      default: false
-    },
     searchValue: {
       type: String,
       default: ''
@@ -29,14 +25,15 @@ export default {
   data: function () {
     return {
       isMenuOpen: false,
-      isSearchSuggestionsOpen: true
+      isSearchFieldOpen: false,
+      isSearchSuggestionsOpen: false
     };
   },
   computed: {
     cartButtonLabel: function () {
       var itemLabel = this.cartCount === 1 ? 'item' : 'items';
 
-      return 'View shopping cart, ' + this.cartCount + ' ' + itemLabel;
+      return 'View shopping bag, ' + this.cartCount + ' ' + itemLabel;
     },
     comparisonLinkLabel: function () {
       var itemLabel = this.comparisonCount === 1 ? 'style selected' : 'styles selected';
@@ -73,6 +70,9 @@ export default {
         ' suggestions. Use the Down Arrow key to browse them.'
       );
     },
+    wishlistLinkLabel: function () {
+      return this.wishlistCount ? 'Wishlist, ' + this.wishlistCount + ' saved' : 'Wishlist';
+    },
     searchSuggestions: function () {
       var query = this.searchValue.trim();
 
@@ -82,7 +82,19 @@ export default {
   watch: {
     '$route.fullPath': function () {
       this.closeMenu();
+      this.isSearchFieldOpen = false;
+    },
+    isMenuOpen: function (isOpen) {
+      // The page behind an open menu must not scroll.
+      document.documentElement.classList.toggle('menu-is-open', isOpen);
     }
+  },
+  mounted: function () {
+    document.addEventListener('click', this.handleDocumentClick);
+  },
+  beforeUnmount: function () {
+    document.removeEventListener('click', this.handleDocumentClick);
+    document.documentElement.classList.remove('menu-is-open');
   },
   methods: {
     closeMenu: function (returnFocus) {
@@ -104,6 +116,13 @@ export default {
     },
     closeSearchSuggestions: function () {
       this.isSearchSuggestionsOpen = false;
+    },
+    closeMenuWhenFocusLeaves: function (event) {
+      var target = event.relatedTarget;
+
+      if (this.isMenuOpen && target && !event.currentTarget.contains(target)) {
+        this.closeMenu();
+      }
     },
     focusSearchInput: function () {
       var searchInput = this.$refs && this.$refs.searchInput;
@@ -157,6 +176,13 @@ export default {
         }.bind(this)
       );
     },
+    handleDocumentClick: function (event) {
+      var panel = this.$refs && this.$refs.menuPanel;
+
+      if (this.isMenuOpen && panel && !panel.contains(event.target)) {
+        this.closeMenu();
+      }
+    },
     formatPrice: function (price) {
       return formatPrice(price);
     },
@@ -171,6 +197,13 @@ export default {
       this.closeSearchSuggestions();
       this.$emit('submit-search');
     },
+    toggleSearchField: function () {
+      this.isSearchFieldOpen = !this.isSearchFieldOpen;
+
+      if (this.isSearchFieldOpen) {
+        this.$nextTick(this.focusSearchInput);
+      }
+    },
     toggleMenu: function () {
       this.isMenuOpen = !this.isMenuOpen;
     },
@@ -180,7 +213,7 @@ export default {
     }
   },
   template: `
-      <header class="top-bar container" :class="{ 'menu-open': isMenuOpen }">
+      <header class="site-header" :class="{ 'menu-open': isMenuOpen }" @focusout="closeMenuWhenFocusLeaves">
         <button
           class="menu-icon"
           type="button"
@@ -188,76 +221,70 @@ export default {
           :aria-expanded="String(isMenuOpen)"
           aria-controls="primary-navigation"
           ref="menuButton"
-          @click="toggleMenu"
+          @click.stop="toggleMenu"
           @keydown.escape.prevent="closeMenu(true)"
         >
-          <span aria-hidden="true"></span>
           <span aria-hidden="true"></span>
           <span aria-hidden="true"></span>
         </button>
 
-        <nav
-          id="primary-navigation"
-          class="mobile-menu"
-          aria-label="Primary navigation"
-          v-show="isMenuOpen"
-          @click.stop
-          @keydown.escape.prevent="closeMenu(true)"
-        >
-          <ul>
-            <li>
-              <router-link to="/" :aria-current="isCurrentRoute('/') ? 'page' : null" @click="closeMenu">
-                Home
-              </router-link>
-            </li>
-            <li>
-              <router-link
-                to="/orders"
-                :aria-current="isCurrentRoute('/orders') ? 'page' : null"
-                @click="closeMenu"
-              >
-                Receipts
-              </router-link>
-            </li>
-            <li>
-              <router-link
-                to="/compare"
-                :aria-current="isCurrentRoute('/compare') ? 'page' : null"
-                :aria-label="comparisonLinkLabel"
-                @click="closeMenu"
-              >
-                Compare <span v-if="comparisonCount" aria-hidden="true">({{ comparisonCount }})</span>
-              </router-link>
-            </li>
-            <li>
-              <router-link
-                to="/products"
-                :aria-current="isCurrentRoute('/products') ? 'page' : null"
-                @click="closeMenu"
-              >
-                Products
-              </router-link>
-            </li>
-            <li>
-              <router-link
-                to="/wishlist"
-                :aria-current="isCurrentRoute('/wishlist') ? 'page' : null"
-                @click="closeMenu"
-              >
-                Wishlist <span v-if="wishlistCount" aria-label="saved items">({{ wishlistCount }})</span>
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/cart" :aria-current="isCurrentRoute('/cart') ? 'page' : null" @click="closeMenu">
-                Cart
-              </router-link>
-            </li>
-          </ul>
-        </nav>
+        <transition name="menu">
+          <div v-if="isMenuOpen" class="menu-shade"></div>
+        </transition>
+        <transition name="menu" :duration="{ enter: 760, leave: 260 }">
+          <nav
+            id="primary-navigation"
+            ref="menuPanel"
+            class="menu-panel"
+            aria-label="Primary navigation"
+            v-show="isMenuOpen"
+            @keydown.escape.prevent="closeMenu(true)"
+          >
+            <ul>
+              <li :style="{ '--i': 0 }">
+                <router-link to="/" :aria-current="isCurrentRoute('/') ? 'page' : null" @click="closeMenu">
+                  Home
+                </router-link>
+              </li>
+              <li :style="{ '--i': 1 }">
+                <router-link to="/products" :aria-current="isCurrentRoute('/products') ? 'page' : null" @click="closeMenu">
+                  Shop
+                </router-link>
+              </li>
+              <li :style="{ '--i': 2 }">
+                <router-link to="/wishlist" :aria-current="isCurrentRoute('/wishlist') ? 'page' : null" @click="closeMenu">
+                  Wishlist <span v-if="wishlistCount" class="menu-count">{{ wishlistCount }}</span>
+                </router-link>
+              </li>
+              <li :style="{ '--i': 3 }">
+                <router-link to="/compare" :aria-current="isCurrentRoute('/compare') ? 'page' : null" :aria-label="comparisonLinkLabel" @click="closeMenu">
+                  Compare <span v-if="comparisonCount" class="menu-count" aria-hidden="true" :data-count="comparisonCount"></span>
+                </router-link>
+              </li>
+              <li :style="{ '--i': 4 }">
+                <router-link to="/orders" :aria-current="isCurrentRoute('/orders') ? 'page' : null" @click="closeMenu">
+                  Receipts
+                </router-link>
+              </li>
+              <li :style="{ '--i': 5 }">
+                <router-link to="/cart" :aria-current="isCurrentRoute('/cart') ? 'page' : null" @click="closeMenu">
+                  Bag
+                </router-link>
+              </li>
+            </ul>
+          </nav>
+        </transition>
+
+        <router-link to="/" class="wordmark">Style Ease</router-link>
+        <router-link to="/products" class="header-link" :aria-current="isCurrentRoute('/products') ? 'page' : null">Shop</router-link>
+        <router-link to="/wishlist" class="header-link" :aria-current="isCurrentRoute('/wishlist') ? 'page' : null" :aria-label="wishlistLinkLabel">
+          Wishlist <span class="header-count" aria-hidden="true"><transition name="count"><span v-if="wishlistCount" :key="wishlistCount">{{ wishlistCount }}</span></transition></span>
+        </router-link>
 
         <form
           ref="searchContainer"
           class="search-container"
+          :class="{ 'is-open': isSearchFieldOpen }"
           role="search"
           @submit.prevent="submitSearch"
           @focusout="handleSearchFocusOut"
@@ -265,9 +292,9 @@ export default {
           <label class="sr-only" for="site-search">Search Style Ease</label>
           <input
             id="site-search"
-            type="text"
+            type="search"
             role="combobox"
-            placeholder="Search Style Ease"
+            placeholder="Search"
             class="search-input"
             autocomplete="off"
             aria-autocomplete="list"
@@ -313,24 +340,22 @@ export default {
         </form>
 
         <button
-          class="shopping-bag"
+          class="search-toggle"
           type="button"
-          :aria-label="cartButtonLabel"
-          @click="openCart"
+          :aria-label="isSearchFieldOpen ? 'Close search field' : 'Open search field'"
+          :aria-expanded="String(isSearchFieldOpen)"
+          @click="toggleSearchField"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <path d="M16 10a4 4 0 0 1-8 0"></path>
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16" y2="16"></line>
           </svg>
-          <span
-            class="bag-count"
-            aria-hidden="true"
-            :style="{ transform: isCartBumping ? 'scale(1.2)' : 'scale(1)' }"
-          >
-            {{ cartCount }}
-          </span>
+        </button>
+
+        <button class="shopping-bag" type="button" :aria-label="cartButtonLabel" @click="openCart">
+          Bag
+          <span class="bag-count" aria-hidden="true"><transition name="count"><span :key="cartCount">{{ cartCount }}</span></transition></span>
         </button>
       </header>
-    `
+  `
 };

@@ -304,10 +304,6 @@ export function sortProducts(productList, sortBy) {
       return firstProduct.name.localeCompare(secondProduct.name);
     }
 
-    if (sortBy === 'rating') {
-      return Number(secondProduct.rating || 0) - Number(firstProduct.rating || 0);
-    }
-
     if (sortBy === 'newest') {
       return String(secondProduct.releasedAt || '').localeCompare(
         String(firstProduct.releasedAt || '')

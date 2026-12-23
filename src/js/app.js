@@ -1,4 +1,5 @@
 import AppHeader from './components/app-header.js';
+import SiteFooter from './components/site-footer.js';
 import Toast from './components/toast.js';
 import { createStorefrontStore } from './store/storefront.js';
 import {
@@ -15,12 +16,13 @@ import {
 import { createCatalogueQuery, readCatalogueQuery } from './utils/catalogue-state.js';
 import { retryFailedRoute, routeRecoveryState } from './router.js';
 
-const CART_BUMP_DURATION_MS = 300;
+const ADDED_TOAST_DURATION_MS = 4500;
 
 export default {
   name: 'App',
   components: {
     AppHeader,
+    SiteFooter,
     Toast
   },
   data: function () {
@@ -30,8 +32,6 @@ export default {
     });
 
     return {
-      cartBumpTimer: null,
-      isCartBumping: false,
       routeRecovery: routeRecoveryState,
       store: store,
       storeSubscription: unsubscribe
@@ -56,8 +56,6 @@ export default {
     }
   },
   beforeUnmount: function () {
-    clearTimeout(this.cartBumpTimer);
-
     if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('storage', this.handleStorageEvent);
     }
@@ -74,25 +72,17 @@ export default {
         }
         return;
       }
-      this.bumpCartCount();
 
       if (this.$refs.toast && typeof this.$refs.toast.show === 'function') {
-        this.$refs.toast.show(product.name + ' added to your bag!');
+        this.$refs.toast.show(product.name + ' added to your bag.', {
+          actionLabel: 'View bag',
+          duration: ADDED_TOAST_DURATION_MS,
+          onAction: this.goToCart
+        });
       }
     },
     addToWishlist: function (product) {
       this.store.addWishlistItem(product);
-    },
-    bumpCartCount: function () {
-      clearTimeout(this.cartBumpTimer);
-      this.isCartBumping = true;
-
-      this.cartBumpTimer = setTimeout(
-        function () {
-          this.isCartBumping = false;
-        }.bind(this),
-        CART_BUMP_DURATION_MS
-      );
     },
     clearCart: function () {
       this.store.clearCart();
@@ -133,6 +123,13 @@ export default {
     completeOrder: function (details) {
       if (this.store.createOrder(details)) {
         this.store.clearCart();
+      }
+    },
+    focusMainContent: function () {
+      var mainContent = document.getElementById('main-content');
+
+      if (mainContent) {
+        mainContent.focus();
       }
     },
     goToCart: function () {
@@ -178,7 +175,6 @@ export default {
               return;
             }
 
-            this.bumpCartCount();
             this.$refs.toast.show(item.name + ' restored to your bag.');
           }.bind(this)
         });
@@ -230,7 +226,6 @@ export default {
       }
 
       this.store.removeWishlistItem(product);
-      this.bumpCartCount();
 
       if (this.$refs.toast && typeof this.$refs.toast.show === 'function') {
         this.$refs.toast.show(product.name + ' moved to your bag.');
@@ -271,12 +266,11 @@ export default {
   },
   template: `
     <div>
-      <a class="skip-link" href="#main-content">Skip to main content</a>
+      <a class="skip-link" href="#main-content" @click.prevent="focusMainContent">Skip to main content</a>
 
       <app-header
         :cart-count="cartCount"
         :comparison-count="comparisonCount"
-        :is-cart-bumping="isCartBumping"
         :search-value="store.state.searchInput"
         :wishlist-count="wishlistCount"
         @open-cart="goToCart"
@@ -287,10 +281,10 @@ export default {
       <toast ref="toast"></toast>
 
       <main id="main-content" tabindex="-1">
-        <section v-if="routeRecovery.hasError" class="container empty-cart" role="alert" aria-labelledby="route-recovery-title">
+        <section v-if="routeRecovery.hasError" class="container empty-state" role="alert" aria-labelledby="route-recovery-title">
           <h1 id="route-recovery-title" class="page-title">We could not load this page</h1>
           <p>A browser update or connection problem may have interrupted this route.</p>
-          <button class="hero-cta" type="button" @click="retryRouteLoad">Retry</button>
+          <button class="button" type="button" @click="retryRouteLoad">Retry</button>
         </section>
         <router-view v-slot="{ Component }">
           <component
@@ -317,6 +311,8 @@ export default {
           />
         </router-view>
       </main>
+
+      <site-footer></site-footer>
     </div>
   `
 };

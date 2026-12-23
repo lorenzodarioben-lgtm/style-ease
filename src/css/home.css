@@ -1,0 +1,381 @@
+/* The headline is split in depth: one word hangs behind the walkers, the other stands in front. */
+.hero {
+  view-timeline: --hero block;
+}
+
+.hero-stage {
+  --cast: min(98svh - var(--header), 74vw);
+  height: calc(100svh - var(--header));
+  isolation: isolate;
+  min-height: 520px;
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-light {
+  background: radial-gradient(closest-side, #a2a2a2, #7c7c7c 32%, #3b3b3b 66%, transparent);
+  height: 150%;
+  left: 50%;
+  margin-left: -50vw;
+  position: absolute;
+  top: -34%;
+  width: 100vw;
+}
+
+/* No z-index here: the two words must stack separately, with the figures between them. */
+.hero-title {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.hero-word {
+  display: block;
+  font-size: min(var(--fit) * 1vw, 44svh);
+  font-weight: 900;
+  inset-inline: 0;
+  letter-spacing: -0.05em;
+  line-height: 0.74;
+  position: absolute;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hero-word.is-back {
+  --fit: 19.8;
+  top: clamp(16px, 3.4svh, 36px);
+}
+
+.hero-word.is-front {
+  --fit: 21.7;
+  bottom: clamp(14px, 2.6svh, 30px);
+  z-index: 4;
+}
+
+.hero-line {
+  animation: line-settles 1.4s var(--ease);
+  display: inline-block;
+  padding: 0.02em 0.06em;
+  vertical-align: top;
+}
+
+/* The two words slide the last few pixels into line. They are visible from the first frame. */
+.is-back .hero-line {
+  --from: -2.5%;
+}
+
+.is-front .hero-line {
+  --from: 2.5%;
+}
+
+@keyframes line-settles {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+
+.hero-figure {
+  height: calc(var(--cast) * var(--h));
+  left: calc(50% + var(--cast) * (var(--x) - 0.5) * 0.82);
+  position: absolute;
+  top: calc(100% - var(--cast) * (1 - var(--y)) + 1.5svh);
+  transform-origin: 50% 100%;
+  width: calc(var(--cast) * var(--w) * 0.82);
+}
+
+.hero-figure .photo {
+  background: none;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Rough outlines of the walkers, so pointing between them lights nobody. */
+.hero-figure .photo {
+  pointer-events: none;
+}
+
+.hero-hit {
+  inset: 0;
+  position: absolute;
+}
+
+.is-a .hero-hit {
+  clip-path: polygon(
+    36% 0,
+    78% 0,
+    82% 16%,
+    100% 40%,
+    94% 60%,
+    100% 95%,
+    0 100%,
+    16% 60%,
+    12% 50%,
+    24% 18%,
+    32% 12%
+  );
+}
+
+.is-b .hero-hit {
+  clip-path: polygon(
+    40% 0,
+    88% 6%,
+    90% 18%,
+    94% 60%,
+    100% 96%,
+    74% 100%,
+    62% 68%,
+    30% 100%,
+    0 97%,
+    24% 62%,
+    14% 54%,
+    34% 20%
+  );
+}
+
+.is-c .hero-hit {
+  clip-path: polygon(
+    40% 0,
+    88% 2%,
+    94% 15%,
+    82% 24%,
+    82% 56%,
+    100% 90%,
+    72% 90%,
+    44% 66%,
+    36% 100%,
+    0 99%,
+    24% 86%,
+    26% 44%,
+    44% 18%
+  );
+}
+
+.is-a {
+  --x: 0;
+  --y: 0.1112;
+  --w: 0.3091;
+  --h: 0.7245;
+  z-index: 1;
+}
+
+.is-b {
+  --x: 0.2417;
+  --y: 0.0516;
+  --w: 0.4034;
+  --h: 0.8378;
+  z-index: 2;
+}
+
+.is-c {
+  --x: 0.5337;
+  --y: 0.0011;
+  --w: 0.4663;
+  --h: 0.9989;
+  z-index: 3;
+}
+
+.hero-floor {
+  background: linear-gradient(transparent, rgb(0 0 0 / 72%) 55%, #000);
+  height: 46%;
+  inset: auto 0 -1px;
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+}
+
+.hero-cta {
+  position: absolute;
+  right: var(--gutter);
+  top: 46%;
+  z-index: 5;
+}
+
+.categories {
+  padding: var(--section) var(--gutter) 0;
+  position: relative;
+}
+
+.category-list {
+  display: grid;
+  gap: 32px clamp(10px, 1.4vw, 24px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-top: clamp(20px, 2.4vw, 36px);
+}
+
+.category-link {
+  display: block;
+  text-decoration: none;
+}
+
+.category-link .photo {
+  aspect-ratio: 4 / 5;
+  margin-bottom: 14px;
+}
+
+.category-link h3 {
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  text-transform: none;
+  width: fit-content;
+}
+
+.category-photo {
+  display: none;
+}
+
+/* With a mouse the categories read as an index, and one photograph trails the pointer down it. */
+@media (hover: hover) and (pointer: fine) and (min-width: 769px) {
+  .categories {
+    --photo: clamp(220px, 21vw, 380px);
+    isolation: isolate;
+    padding-inline: 0;
+  }
+
+  .categories .section-title {
+    padding-inline: var(--gutter);
+  }
+
+  .category-list {
+    display: block;
+  }
+
+  .category-link {
+    align-items: baseline;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    padding: clamp(8px, 0.9vw, 14px) var(--gutter);
+  }
+
+  .category-list li:last-child .category-link {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .category-link:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .category-link .photo {
+    display: none;
+  }
+
+  .category-link h3 {
+    font-size: clamp(2.75rem, 7vw, 7.5rem);
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    text-transform: uppercase;
+    transition:
+      opacity 0.4s,
+      transform 0.7s var(--ease);
+  }
+
+  .category-list:hover h3 {
+    opacity: 0.3;
+  }
+
+  .category-list .category-link:hover h3 {
+    opacity: 1;
+    transform: translateX(1.6vw);
+  }
+
+  .category-photo {
+    aspect-ratio: 4 / 5;
+    display: block;
+    left: 76%;
+    margin: calc(var(--photo) * -0.625) 0 0 calc(var(--photo) * -0.5);
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+    top: 54%;
+    width: var(--photo);
+    will-change: transform;
+    z-index: 2;
+  }
+
+  .category-reel {
+    transition: transform 0.8s var(--ease);
+  }
+
+  .category-reel .photo {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.statement {
+  color: var(--silver);
+  font-size: clamp(1.375rem, 2.4vw, 2.25rem);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  max-width: 32em;
+  padding: var(--section) var(--gutter);
+  text-wrap: pretty;
+}
+
+.statement + .product-strip {
+  padding-top: 0;
+}
+
+/* As the opening scrolls away its far layers leave a little later than the near ones. The browser
+   runs this away from the page's own work, and browsers without it show a still picture. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-word.is-back,
+    .hero-figure.is-a,
+    .hero-figure.is-b {
+      animation: layer-lags linear both;
+      animation-range: exit 0% exit 100%;
+      animation-timeline: --hero;
+    }
+
+    .hero-word.is-back {
+      --lag: 14svh;
+    }
+
+    .hero-figure.is-a {
+      --lag: 7svh;
+    }
+
+    .hero-figure.is-b {
+      --lag: 4svh;
+    }
+  }
+}
+
+@keyframes layer-lags {
+  to {
+    transform: translateY(var(--lag));
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-stage {
+    --cast: min(142vw, 78svh);
+  }
+
+  .hero-word.is-back {
+    top: 22px;
+  }
+
+  .hero-word.is-front {
+    bottom: 100px;
+  }
+
+  .hero-figure {
+    top: calc(100% - var(--cast) * (1 - var(--y)) - 60px);
+  }
+
+  .hero-light {
+    margin-left: -90vw;
+    width: 180vw;
+  }
+
+  .hero-cta {
+    inset: auto var(--gutter) 20px;
+  }
+
+  .category-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

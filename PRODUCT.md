@@ -20,6 +20,10 @@ Architectural, confident, and precise. The experience should make monochrome fas
 
 Avoid generic marketplace clutter, deceptive scarcity, faux-account features, and decorative effects that distract from shopping decisions. Do not imply real payment processing, fulfilment, or live inventory.
 
+## Visual Direction
+
+The page is solid black, the type white and uppercase, and the photography monochrome. Colour belongs to the photographs alone, and returns when a shopper points at one. The shop grid stays calm, with every photograph the same size and no magnifying. The home page carries the expressive pieces: a layered opening, a curved row of styles, and a category index. Motion always answers something the shopper did.
+
 ## Design Principles
 
 - Make every step from discovery to checkout easy to understand and reverse.

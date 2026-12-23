@@ -1,12 +1,18 @@
+import '../../css/product.css';
 import {
   createCartItem,
+  formatPrice,
   getCartProductQuantity,
   getDefaultSize,
   getProductStock
 } from '../utils/catalog-utils.js';
+import ProductImage from './product-image.js';
 
 export default {
   name: 'QuickShop',
+  components: {
+    ProductImage
+  },
   emits: ['add-to-cart', 'close'],
   props: {
     cart: {
@@ -59,6 +65,14 @@ export default {
     close: function () {
       this.$emit('close');
     },
+    closeFromBackdrop: function (event) {
+      if (event.target === this.$refs.dialog) {
+        this.close();
+      }
+    },
+    formatPrice: function (price) {
+      return formatPrice(price);
+    },
     handleAddToCart: function () {
       if (!this.product || this.availableStock === 0) {
         return;
@@ -98,14 +112,15 @@ export default {
       class="quick-shop-dialog"
       aria-labelledby="quick-shop-title"
       @cancel.prevent="close"
+      @click="closeFromBackdrop"
     >
+      <product-image v-if="product" class="quick-shop-photo" :src="product.image" alt="" loading="eager" sizes="(max-width: 768px) 1px, 360px"></product-image>
       <div v-if="product" class="quick-shop-content">
         <div class="quick-shop-heading">
-          <p>Quick shop</p>
-          <button class="quick-shop-close" type="button" aria-label="Close quick shop" @click="close">&times;</button>
+          <h2 id="quick-shop-title">{{ product.name }}</h2>
+          <button class="dialog-close" type="button" aria-label="Close quick shop" @click="close"><span class="cross" aria-hidden="true"></span></button>
         </div>
-        <h2 id="quick-shop-title">{{ product.name }}</h2>
-        <p class="quick-shop-price">\${{ product.price }}</p>
+        <p class="quick-shop-price">{{ formatPrice(product.price) }}</p>
         <p class="quick-shop-stock" :class="{ 'out-of-stock': availableStock === 0 }">
           {{ availableStock > 0 ? availableStock + ' available in this demo' : 'Out of stock in this demo' }}
         </p>
@@ -126,7 +141,7 @@ export default {
           </div>
         </fieldset>
 
-        <label :for="'quick-shop-color-' + product.id">Color</label>
+        <label :for="'quick-shop-color-' + product.id">Colour</label>
         <select
           :id="'quick-shop-color-' + product.id"
           v-model="selectedColor"
@@ -146,12 +161,12 @@ export default {
           <option v-for="quantity in quantityOptions" :key="quantity" :value="quantity">{{ quantity }}</option>
         </select>
 
-        <p :id="'quick-shop-selection-' + product.id" class="selected-variant-status" role="status" aria-live="polite" aria-atomic="true">
+        <p :id="'quick-shop-selection-' + product.id" class="sr-only" role="status" aria-live="polite" aria-atomic="true">
           {{ selectedVariantStatus }}
         </p>
 
         <button
-          class="add-to-cart-detail"
+          class="button add-to-cart-detail"
           type="button"
           :disabled="availableStock === 0"
           :aria-describedby="'quick-shop-selection-' + product.id"

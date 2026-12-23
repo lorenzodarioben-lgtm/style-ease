@@ -2,6 +2,16 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 async function expectNoAccessibilityViolations(page) {
+  // Text that is still fading in would be measured at the wrong contrast.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.timeline === document.timeline)
+        .map((animation) => animation.finished.catch(() => {}))
+    )
+  );
+
   var results = await new AxeBuilder({ page }).analyze();
 
   expect(results.violations).toEqual([]);
@@ -12,10 +22,10 @@ test('completes the demo purchase flow through its saved receipt', async ({ page
   await page.getByRole('link', { name: 'Explore Collection' }).click();
   await expect(page.getByRole('heading', { name: 'Product Catalogue' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Quick add Geometric T-Shirt to cart' }).click();
+  await page.getByRole('button', { name: 'Quick add Geometric T-Shirt to bag' }).click();
   await expect(page.getByRole('dialog', { name: 'Geometric T-Shirt' })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Add to Bag' }).click();
-  await page.getByRole('button', { name: /View shopping cart, 1 item/ }).click();
+  await page.getByRole('button', { name: /View shopping bag, 1 item/ }).click();
   await page.getByRole('button', { name: 'Proceed to Checkout' }).click();
 
   await page.getByLabel('Full name').fill('Ada Shopper');
@@ -54,15 +64,18 @@ test('preserves direct catalogue state and moves a wishlisted style into the bag
   await page.goto('/#/product/1');
   await page.getByRole('button', { name: 'Add to wishlist' }).click();
   await page.goto('/#/wishlist');
-  await page.getByRole('button', { name: /Move Geometric T-Shirt, M .* Black to bag/ }).click();
+  await page.getByRole('button', { name: /Move to bag: Geometric T-Shirt, M .* Black/ }).click();
 
-  await expect(page.getByRole('button', { name: 'View shopping cart, 1 item' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'View shopping bag, 1 item' })).toBeVisible();
   await expect(page.getByText('Your wishlist is ready for inspiration.')).toBeVisible();
 });
 
 test('has no automated accessibility violations on primary routes and navigation states', async ({
   page
 }) => {
+  // Eleven full audits in one test.
+  test.slow();
+
   var routes = [
     '/',
     '/#/products',
@@ -77,6 +90,7 @@ test('has no automated accessibility violations on primary routes and navigation
 
   for (var index = 0; index < routes.length; index += 1) {
     await page.goto(routes[index]);
+    await expect(page.locator('main h1')).toBeVisible();
     await expectNoAccessibilityViolations(page);
   }
 
@@ -86,6 +100,7 @@ test('has no automated accessibility violations on primary routes and navigation
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await expect(page.locator('main h1')).toBeVisible();
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await expectNoAccessibilityViolations(page);
 });
@@ -105,15 +120,73 @@ test('renders an accessible not-found recovery route without changing product no
   await expect(page.getByRole('heading', { name: 'Product Not Found' })).toBeVisible();
 });
 
-test('keeps the catalogue within a mobile viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#/products');
+test('keeps every page within the viewport, from small phones to wide screens', async ({
+  page
+}) => {
+  var widths = [320, 390, 768, 1024, 1440, 1920];
+  var routes = ['', 'products', 'product/1', 'product/19', 'cart', 'compare', 'checkout', 'orders'];
 
-  expect(
-    await page.evaluate(function () {
-      return document.documentElement.scrollWidth <= window.innerWidth;
-    })
-  ).toBe(true);
+  for (var width of widths) {
+    await page.setViewportSize({ width: width, height: 850 });
+    for (var route of routes) {
+      await page.goto('/#/' + route);
+      await expect(page.locator('main h1')).toBeVisible();
+      expect(
+        await page.evaluate(function () {
+          return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+        }),
+        '/' + route + ' at ' + width
+      ).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test('opens products at the top and returns to the same place', async ({ page }) => {
+  await page.goto('/#/products');
+  await page.getByRole('link', { name: 'Prism Watch', exact: true }).scrollIntoViewIfNeeded();
+  var place = await page.evaluate(() => window.scrollY);
+
+  expect(place).toBeGreaterThan(200);
+  await page.getByRole('link', { name: 'Prism Watch', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Prism Watch' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Product Catalogue' })).toBeAttached();
+  await expect
+    .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - place))
+    .toBeLessThan(5);
+});
+
+test('keeps keyboard focus on a filter after using it', async ({ page }) => {
+  await page.goto('/#/products');
+  await page.getByRole('button', { name: 'Category filter' }).click();
+  await page.getByRole('button', { name: 'Tops', exact: true }).press('Enter');
+  await expect(page).toHaveURL(/category=Tops/);
+  await page.waitForTimeout(200);
+  await expect(page.getByRole('button', { name: 'Tops', exact: true })).toBeFocused();
+});
+
+test('skip link moves to the content without leaving the page', async ({ page }) => {
+  await page.goto('/#/products');
+  await expect(page.getByRole('heading', { name: 'Product Catalogue' })).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main-content')).toBeFocused();
+  await expect(page).toHaveURL(/#\/products$/);
+});
+
+test('loads the home page under 600 KB without third-party requests', async ({ page }) => {
+  var bytes = 0;
+  var hosts = new Set();
+
+  page.on('response', async function (response) {
+    hosts.add(new URL(response.url()).host);
+    bytes += (await response.body().catch(() => '')).length;
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  expect(hosts.size).toBe(1);
+  expect(bytes).toBeLessThan(600 * 1024);
 });
 
 test('supports keyboard navigation through search suggestions and opened filters', async ({

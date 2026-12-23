@@ -28,7 +28,7 @@ describe('catalogue URL state', function () {
         currentPage: 2,
         filters: { category: ['Jackets'], color: [], inStock: true, priceRange: null, size: ['M'] },
         searchQuery: 'jacket',
-        sortBy: 'rating'
+        sortBy: 'price-desc'
       })
     ).toEqual({
       category: 'Jackets',
@@ -36,7 +36,7 @@ describe('catalogue URL state', function () {
       page: '2',
       q: 'jacket',
       size: 'M',
-      sort: 'rating'
+      sort: 'price-desc'
     });
     expect(
       createCatalogueQuery({ currentPage: 1, filters: {}, searchQuery: '', sortBy: 'featured' })

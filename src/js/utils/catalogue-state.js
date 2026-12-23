@@ -1,7 +1,7 @@
 import { filterOptions } from '../data/catalog.js';
 import { createEmptyFilters } from './catalog-utils.js';
 
-const SORT_OPTIONS = ['featured', 'newest', 'price-asc', 'price-desc', 'rating', 'name'];
+const SORT_OPTIONS = ['featured', 'newest', 'price-asc', 'price-desc', 'name'];
 const CATEGORY_ALIASES = {
   'T-Shirts': 'Tops'
 };

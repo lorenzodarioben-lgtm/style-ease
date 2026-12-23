@@ -14,10 +14,9 @@ describe('cart page options', function () {
     expect(CartPage.computed.cartItemCount.call({ cart: cart })).toBe(4);
   });
 
-  it('truncates cart item names through production component logic', function () {
-    expect(CartPage.methods.truncate('Crest Axio Golden Antique Silmaril Cuff Bracelet', 20)).toBe(
-      'Crest Axio Golden An...'
-    );
+  it('shows the full product name', function () {
+    expect(CartPage.template).toContain('{{ item.name }}</router-link>');
+    expect(CartPage.template).not.toContain('truncate');
   });
 
   it('announces normalized quantity and total changes', function () {
@@ -31,7 +30,7 @@ describe('cart page options', function () {
     CartPage.methods.updateQuantity.call(context, 0, 20);
 
     expect(context.$emit).toHaveBeenCalledWith('update-cart-quantity', 0, products[0].stock);
-    expect(context.cartStatus).toBe('Geometric T-Shirt quantity updated to 8. Cart total $600.00.');
+    expect(context.cartStatus).toBe('Geometric T-Shirt quantity updated to 8. Bag total $600.00.');
   });
 
   it('explains the remaining shared stock capacity for a cart line', function () {
@@ -60,7 +59,7 @@ describe('cart page options', function () {
     CartPage.methods.removeFromCart.call(context, 0);
 
     expect(context.$emit).toHaveBeenCalledWith('remove-from-cart', 0);
-    expect(context.cartStatus).toBe('Geometric T-Shirt removed from your cart.');
+    expect(context.cartStatus).toBe('Geometric T-Shirt removed from your bag.');
     expect(context.focusAfterRemoval).toHaveBeenCalledWith(0);
   });
 

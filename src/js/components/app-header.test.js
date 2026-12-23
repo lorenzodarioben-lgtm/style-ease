@@ -7,10 +7,10 @@ describe('app header accessibility behavior', function () {
     expect(AppHeader.computed.menuButtonLabel.call({ isMenuOpen: false })).toBe('Open navigation');
     expect(AppHeader.computed.menuButtonLabel.call({ isMenuOpen: true })).toBe('Close navigation');
     expect(AppHeader.computed.cartButtonLabel.call({ cartCount: 1 })).toBe(
-      'View shopping cart, 1 item'
+      'View shopping bag, 1 item'
     );
     expect(AppHeader.computed.cartButtonLabel.call({ cartCount: 3 })).toBe(
-      'View shopping cart, 3 items'
+      'View shopping bag, 3 items'
     );
   });
 

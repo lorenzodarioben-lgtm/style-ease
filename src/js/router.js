@@ -1,5 +1,6 @@
 import { reactive } from 'vue';
 import { createRouter, createWebHashHistory } from 'vue-router';
+import { finishPageTransition, startPageTransition } from './page-transition.js';
 import { findProductById, parseProductId } from './utils/catalog-utils.js';
 
 const APP_TITLE = 'Style Ease';
@@ -103,7 +104,7 @@ export function getRouteTitle(route) {
   }
 
   if (route.path === '/cart') {
-    return 'Shopping Cart - ' + APP_TITLE;
+    return 'Shopping Bag - ' + APP_TITLE;
   }
 
   if (route.path === '/compare') {
@@ -197,16 +198,34 @@ export const routes = [
   }
 ];
 
+export function getScrollPosition(to, from, savedPosition) {
+  // Filters, sorting and paging change only the query, so the shopper keeps their place.
+  if (!savedPosition && to.path === from.path) {
+    return false;
+  }
+
+  return savedPosition || { left: 0, top: 0 };
+}
+
 const router = createRouter({
   history: createWebHashHistory(),
-  routes: routes
+  routes: routes,
+  scrollBehavior: getScrollPosition
 });
 
-router.afterEach(function (to) {
+router.beforeResolve(startPageTransition);
+
+router.afterEach(function (to, from) {
   clearLazyRouteReloadGuard();
   clearRouteRecovery();
   document.title = getRouteTitle(to);
-  window.setTimeout(focusRouteStart, 0);
+  finishPageTransition();
+
+  // Moving focus on a query change would pull keyboard users out of the filters, and moving it on
+  // the first page view would skip the header.
+  if (to.name === 'not-found' || (from.matched.length && to.path !== from.path)) {
+    window.setTimeout(focusRouteStart, 0);
+  }
 });
 
 router.onError(

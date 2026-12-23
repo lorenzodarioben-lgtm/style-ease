@@ -1,3 +1,4 @@
+import '../../css/commerce.css';
 import { formatPrice } from '../utils/catalog-utils.js';
 
 export default {
@@ -130,7 +131,6 @@ export default {
   },
   template: `
     <div class="container">
-      <router-link to="/products" class="back-button">&larr; Continue Shopping</router-link>
       <h1 class="page-title">Demo Order History</h1>
       <p class="order-history-note">Receipts are stored only in this browser; delivery details are available only in the current session.</p>
 
@@ -157,24 +157,24 @@ export default {
               </li>
             </ul>
             <p><strong>Total: {{ formatPrice(order.total) }}</strong></p>
-            <button class="print-receipt" type="button" @click="printReceipt(order)">Print receipt</button>
+            <button class="button button-outline print-receipt" type="button" @click="printReceipt(order)">Print receipt</button>
           </div>
         </details>
       </section>
 
-      <section v-else class="empty-cart" aria-live="polite">
-        <p>Your simulated checkout receipts will appear here.</p>
-        <router-link to="/products" class="hero-cta">Browse Products</router-link>
+      <section v-else class="empty-state" aria-live="polite">
+        <p>Receipts from demo orders will appear here.</p>
+        <router-link to="/products" class="button">Browse the Catalogue</router-link>
       </section>
 
       <section class="clear-demo-data" aria-labelledby="clear-demo-data-title">
-        <h2 id="clear-demo-data-title">Clear saved demo data</h2>
-        <p>Remove your cart, wishlist, comparisons, reviews, receipts, and current-session delivery details.</p>
-        <button class="remove-item" type="button" @click="openClearDemoData">Clear saved data</button>
+        <h2 id="clear-demo-data-title">Saved demo data</h2>
+        <p>Remove your bag, wishlist, comparisons, reviews, receipts, and current-session delivery details.</p>
+        <button class="button button-outline" type="button" @click="openClearDemoData">Clear saved data</button>
         <div v-if="isClearConfirmationVisible" class="form-error" role="alert">
           <p>This cannot be undone.</p>
-          <button ref="cancelClearDemoData" class="back-checkout-btn" type="button" @click="cancelClearDemoData">Cancel</button>
-          <button class="remove-item" type="button" @click="confirmClearDemoData">Clear data</button>
+          <button ref="cancelClearDemoData" class="button button-outline" type="button" @click="cancelClearDemoData">Cancel</button>
+          <button class="button" type="button" @click="confirmClearDemoData">Clear data</button>
         </div>
       </section>
     </div>

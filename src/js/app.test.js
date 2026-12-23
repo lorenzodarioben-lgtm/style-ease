@@ -39,7 +39,6 @@ function createStore() {
 function createAppContext(overrides) {
   return Object.assign(
     {
-      isCartBumping: false,
       store: createStore(),
       $refs: {
         toast: {
@@ -52,8 +51,7 @@ function createAppContext(overrides) {
       },
       $router: {
         push: vi.fn()
-      },
-      bumpCartCount: vi.fn()
+      }
     },
     overrides
   );
@@ -66,8 +64,10 @@ describe('root app state methods', function () {
     App.methods.addToCart.call(context, products[0]);
 
     expect(context.store.addCartItem).toHaveBeenCalledWith(products[0]);
-    expect(context.bumpCartCount).toHaveBeenCalledTimes(1);
-    expect(context.$refs.toast.show).toHaveBeenCalledWith('Geometric T-Shirt added to your bag!');
+    expect(context.$refs.toast.show).toHaveBeenCalledWith(
+      'Geometric T-Shirt added to your bag.',
+      expect.objectContaining({ actionLabel: 'View bag' })
+    );
   });
 
   it('delegates cart and wishlist changes to the storefront store', function () {
@@ -101,7 +101,6 @@ describe('root app state methods', function () {
     undo();
 
     expect(context.store.addCartItem).toHaveBeenCalledWith(products[0]);
-    expect(context.bumpCartCount).toHaveBeenCalledOnce();
     expect(context.$refs.toast.show).toHaveBeenLastCalledWith(
       'Geometric T-Shirt restored to your bag.'
     );
@@ -114,7 +113,6 @@ describe('root app state methods', function () {
 
     expect(context.store.addCartItem).toHaveBeenCalledWith(products[0]);
     expect(context.store.removeWishlistItem).toHaveBeenCalledWith(products[0]);
-    expect(context.bumpCartCount).toHaveBeenCalledTimes(1);
     expect(context.$refs.toast.show).toHaveBeenCalledWith('Geometric T-Shirt moved to your bag.');
   });
 
@@ -170,7 +168,6 @@ describe('root app state methods', function () {
     expect(App.methods.moveWishlistItemToCart.call(context, products[0])).toBe(false);
 
     expect(context.store.removeWishlistItem).not.toHaveBeenCalled();
-    expect(context.bumpCartCount).not.toHaveBeenCalled();
     expect(context.$refs.toast.show).toHaveBeenCalledWith(
       'Geometric T-Shirt is no longer available in the selected quantity.'
     );
@@ -221,7 +218,7 @@ describe('root app state methods', function () {
           category: 'Tops,Jackets',
           color: 'Black',
           page: '3',
-          price: 'Over $100',
+          price: 'Over $200',
           size: 'M,L',
           sort: 'price-desc'
         }
@@ -236,7 +233,7 @@ describe('root app state methods', function () {
       query: {
         category: 'Tops,Jackets',
         color: 'Black',
-        price: 'Over $100',
+        price: 'Over $200',
         q: 'jacket',
         size: 'M,L',
         sort: 'price-desc'

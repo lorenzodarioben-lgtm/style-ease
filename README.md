@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/lorenzodarioben-lgtm/style-ease/actions/workflows/ci.yml/badge.svg)](https://github.com/lorenzodarioben-lgtm/style-ease/actions/workflows/ci.yml)
 
-A responsive front-end fashion storefront built with Vue, Vue Router, and Vite.
+A black-and-white fashion storefront with an angular edge, built with Vue, Vue Router, and Vite.
 
 ## Live Demo
 
@@ -12,9 +12,9 @@ Deployed automatically from `main` with GitHub Actions and GitHub Pages.
 
 ## Screenshots
 
-| Desktop                                                                | Mobile                                                                    |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| ![Style Ease home page on desktop](docs/images/style-ease-desktop.png) | ![Style Ease product detail on mobile](docs/images/style-ease-mobile.png) |
+| Desktop                                                                | Mobile                                                               |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| ![Style Ease home page on desktop](docs/images/style-ease-desktop.png) | ![Style Ease home page on mobile](docs/images/style-ease-mobile.png) |
 
 ## Overview
 
@@ -29,13 +29,19 @@ The storefront behaviour is **simulated**: the catalogue is bundled static data 
 - Product-detail pages with size and colour selection, static demo stock, add-to-bag, variant-aware wishlist selections, and comparison controls
 - Cart lines that preserve selected variants, link back to product details, expose their shared demo-stock capacity, merge matching quantities, enforce static stock limits, and can be saved for later without losing the cart line when saving fails
 - Persisted cart, wishlist, comparison, recently viewed, and demo-receipt state with defensive browser-storage validation and cross-tab synchronization; delivery details are never persisted
-- Dedicated accessible wishlist and side-by-side comparison workspaces, including a labelled header count for selected comparison styles
+- Dedicated accessible wishlist and side-by-side comparison workspaces, including a labelled menu count for selected comparison styles
 - Home-page recently viewed and explicitly curated featured-style sections that reuse the responsive product cards
-- Expandable shipping and care sections on product pages
+- Black-and-white photography that returns to its real colours under a pointer (or in the middle of a phone's screen), at one size across the shop
+- A layered home page opening whose three figures come into colour one by one, a curved row of featured styles to drag or swipe, and a category index with a photograph that trails the pointer
+- Care advice that follows each product's material, and a plain statement that nothing is charged or shipped
+- A layered opening scene with a gentle sense of depth
+- Small, consistent touches: a heart that fills and beats once, stars that fill in order, a tick drawn on Add to Bag, and lists that glide when filtered
+- Save to wishlist and quick add from every card in the shop
+- Soft page cross-fades, with product photographs that travel between pages (View Transitions, with a plain fallback)
 - Native-radio star-rating review form with browser-local, non-verified review summaries and newest/highest-rating ordering
 - Two-step checkout with inline validation, accessible error announcements, a delivery-details review, and an explicit demo-order confirmation
 - Browser-local demo order history and expandable, print-friendly demo receipts; delivery details are kept only for the current session
-- Responsive product images with lazy loading, `srcset`, intrinsic sizing, and a visual fallback
+- Locally served AVIF and WebP photographs with lazy loading, `srcset`, intrinsic sizing, and a visual fallback
 - Route-level lazy loading with a retry UI and a one-time session-guarded recovery reload for failed route chunks
 - Dedicated Page Not Found recovery route, while invalid product IDs retain their product-specific recovery screen
 - Toast feedback when an item is added to the bag
@@ -55,11 +61,11 @@ Accessibility work that is implemented in the source includes:
 - Predictable focus movement for opened filter panels and closed Quick Shop and size-guide dialogs
 - Native keyboard-operable review radio controls, labelled comparison navigation state, and print-safe receipt actions
 
-The layout is responsive and was checked across mobile, tablet, and desktop widths (approximately 320–1440px) without horizontal overflow. These are deliberate accessibility improvements rather than a claim of full WCAG conformance, and they have not been validated with assistive-technology screen-reader testing.
+The layout is responsive and was checked across mobile, tablet, and desktop widths (approximately 320–1920px) without horizontal overflow. These are deliberate accessibility improvements rather than a claim of full WCAG conformance, and they have not been validated with assistive-technology screen-reader testing.
 
 ## Technology Stack
 
-- **Vue** – component-based UI (Options API with string templates)
+- **Vue** – component-based UI (Options API with string templates, compiled during the build)
 - **Vue Router** – client-side routing with hash history
 - **Vite** – development server and production build
 - **Vitest** + **happy-dom** – unit and component testing
@@ -76,14 +82,18 @@ The layout is responsive and was checked across mobile, tablet, and desktop widt
 ├── vite.config.js           # Vite + Vitest config and production base path
 ├── eslint.config.js         # ESLint flat config
 ├── .github/workflows/       # CI and GitHub Pages deployment workflows
-├── docs/images/             # README screenshots
+├── docs/                    # Architecture, photograph sources, README screenshots
+├── public/img/              # Prepared photographs (AVIF and WebP)
+├── scripts/                 # Template compiling, bundle budgets, photograph preparation
 └── src/
     ├── main.js              # App bootstrap (creates and mounts the app)
     ├── style.css            # Imports the CSS sections in cascade order
     ├── css/                 # Stylesheet sections
     └── js/
         ├── app.js           # Root component and shared cart/wishlist state
-        ├── router.js        # Route definitions, titles, and focus handling
+        ├── router.js        # Route definitions, titles, focus, and scroll position
+        ├── motion.js        # Pointer following for the opening scene
+        ├── page-transition.js # Page changes and travelling photographs
         ├── components/      # Reusable components (header, toast)
         ├── pages/           # Route-level pages
         ├── data/            # Catalogue and site content
@@ -92,7 +102,7 @@ The layout is responsive and was checked across mobile, tablet, and desktop widt
 
 ## Automated Testing and Quality Checks
 
-The unit suite has **156 tests across 23 test files**, including mounted Vue component interactions through Vue Test Utils. It covers attribute search, URL state, availability filtering, defensive browser storage and cross-tab updates, variants and save-for-later, comparisons, review migration/summaries/order, receipt printing, router recovery, checkout, and image delivery. **Six Playwright scenarios** exercise the production build's purchase flow, direct URL state, accessible primary and not-found routes, keyboard shopping controls, and mobile overflow.
+The unit suite has **192 tests across 25 test files**, including mounted Vue component interactions through Vue Test Utils. It covers attribute search, URL state, availability filtering, defensive browser storage and cross-tab updates, variants and save-for-later, comparisons, review migration/summaries/order, receipt printing, router recovery, checkout, and image delivery. **Ten Playwright scenarios** exercise the production build's purchase flow, direct URL state, accessible primary and not-found routes, keyboard shopping controls, scroll position, page weight, and overflow from 320 to 1920 pixels.
 
 The tests focus on logic and component behaviour. They do not claim full coverage, and they do not cover visual rendering, real payments, or backend behaviour. Browser smoke testing is still useful after layout-sensitive changes.
 
@@ -155,7 +165,7 @@ These reflect the intended scope of a front-end demonstration:
 - Catalogue stock is fixed demonstration data; there is no real inventory synchronization
 - Cart, wishlist, comparisons, recently viewed products, and receipts persist only in the current browser and are not customer accounts; delivery details are not persisted
 - Product reviews persist only in the current browser via `localStorage`
-- Product imagery is loaded from Unsplash, so images depend on that external service; the Inter font is bundled with the application
+- Product photographs are illustrative and come from Unsplash (see [Photographs](docs/PHOTOGRAPHS.md)); they and the Inter font are bundled with the application
 - URLs are hash-based for GitHub Pages compatibility
 
 ## Licence

@@ -59,7 +59,7 @@ describe('product detail accessibility state', function () {
         isCompared: false,
         product: product
       })
-    ).toBe('Add Geometric T-Shirt to comparison');
+    ).toBe('Add to comparison: Geometric T-Shirt');
 
     ProductDetailPage.methods.toggleComparison.call({ $emit: emit, product: product });
 

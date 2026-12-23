@@ -1,4 +1,5 @@
-const TOAST_DURATION_MS = 2000;
+const TOAST_DURATION_MS = 3000;
+const ACTION_TOAST_DURATION_MS = 8000;
 
 export default {
   name: 'Toast',
@@ -44,13 +45,13 @@ export default {
         function () {
           this.dismiss();
         }.bind(this),
-        TOAST_DURATION_MS
+        settings.duration || (this.action ? ACTION_TOAST_DURATION_MS : TOAST_DURATION_MS)
       );
     }
   },
   template: `
       <transition name="toast">
-        <div v-if="visible" class="toast-container bottom-right" role="status" aria-live="polite" aria-atomic="true">
+        <div v-if="visible" class="toast-container" role="status" aria-live="polite" aria-atomic="true">
           <div class="toast">
             <span>{{ message }}</span>
             <button v-if="actionLabel" class="toast-action" type="button" @click="handleAction">{{ actionLabel }}</button>

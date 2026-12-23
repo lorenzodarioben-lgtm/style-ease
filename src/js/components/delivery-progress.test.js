@@ -9,7 +9,7 @@ describe('delivery progress', function () {
     expect(DeliveryProgress.computed.steps.call()).toHaveLength(3);
     expect(DeliveryProgress.template).toContain('aria-current');
     expect(DeliveryProgress.template).toContain(
-      'Complimentary worldwide demo shipping is included.'
+      'This shop is a demo. Nothing is charged or shipped.'
     );
   });
 });

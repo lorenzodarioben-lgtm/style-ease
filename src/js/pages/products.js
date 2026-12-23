@@ -1,13 +1,18 @@
+import '../../css/catalogue.css';
 import { filterOptions, products } from '../data/catalog.js';
 import {
   cloneProduct,
   createEmptyFilters,
+  createSelectedCartItem,
   filterProducts,
   formatPrice,
+  getDefaultSize,
   sortProducts,
   toggleListValue
 } from '../utils/catalog-utils.js';
 import { createCatalogueQuery, readCatalogueQuery } from '../utils/catalogue-state.js';
+import { closeDialog } from '../dialog.js';
+import HeartButton from '../components/heart-button.js';
 import ProductImage from '../components/product-image.js';
 import QuickShop from '../components/quick-shop.js';
 
@@ -33,10 +38,11 @@ function queriesMatch(source, target) {
 export default {
   name: 'ProductsPage',
   components: {
+    HeartButton,
     ProductImage,
     QuickShop
   },
-  emits: ['add-to-cart', 'toggle-comparison'],
+  emits: ['add-to-cart', 'add-to-wishlist', 'remove-from-wishlist', 'toggle-comparison'],
   props: {
     cart: {
       type: Array,
@@ -49,6 +55,12 @@ export default {
       default: function () {
         return [];
       }
+    },
+    wishlist: {
+      type: Array,
+      default: function () {
+        return [];
+      }
     }
   },
   data: function () {
@@ -57,7 +69,7 @@ export default {
       currentPage: 1,
       filterOptions: filterOptions,
       filters: createEmptyFilters(),
-      itemsPerPage: 6,
+      itemsPerPage: 12,
       quickShopProduct: null,
       quickShopTrigger: null,
       searchQuery: '',
@@ -74,6 +86,16 @@ export default {
     document.removeEventListener('click', this.handleDocumentClick);
   },
   computed: {
+    hasActiveFilters: function () {
+      return Boolean(
+        this.searchQuery ||
+        this.filters.size.length ||
+        this.filters.color.length ||
+        this.filters.priceRange ||
+        this.filters.category.length ||
+        this.filters.inStock
+      );
+    },
     catalogueStatus: function () {
       if (!this.processedProducts.length) {
         return 'No matching styles.';
@@ -123,7 +145,6 @@ export default {
   },
   watch: {
     '$route.query': function () {
-      this.closeFilterDropdown();
       this.applyRouteState();
     },
     processedProducts: function () {
@@ -136,6 +157,7 @@ export default {
     addToCart: function (product) {
       this.$emit('add-to-cart', cloneProduct(product));
     },
+    closeDialog: closeDialog,
     closeFilterDropdown: function (restoreFocus) {
       var activeDropdown = this.activeFilterDropdown;
 
@@ -188,6 +210,7 @@ export default {
     clearFilters: function () {
       this.activeFilterDropdown = null;
       this.filters = createEmptyFilters();
+      this.searchQuery = '';
       this.resetPageAndSync();
     },
     goToPage: function (page) {
@@ -198,9 +221,6 @@ export default {
       this.currentPage = page;
       this.syncRoute();
       this.focusProductResults();
-    },
-    goToProduct: function (productId) {
-      this.$router.push('/product/' + productId);
     },
     handleDocumentClick: function (event) {
       var filterBar = this.$refs && this.$refs.filterBar;
@@ -237,6 +257,10 @@ export default {
       if (this.currentPage > 1) {
         this.goToPage(this.currentPage - 1);
       }
+    },
+    removeSearch: function () {
+      this.searchQuery = '';
+      this.resetPageAndSync();
     },
     removePriceFilter: function () {
       this.filters.priceRange = null;
@@ -307,6 +331,31 @@ export default {
         return item.id === product.id;
       });
     },
+    isSaved: function (product) {
+      return this.wishlist.some(function (item) {
+        return item.id === product.id;
+      });
+    },
+    // Saves the usual size and first colour. Removing clears every saved version of the style.
+    toggleSaved: function (product) {
+      if (this.isSaved(product)) {
+        this.wishlist
+          .filter(function (item) {
+            return item.id === product.id;
+          })
+          .forEach(
+            function (item) {
+              this.$emit('remove-from-wishlist', item);
+            }.bind(this)
+          );
+        return;
+      }
+
+      this.$emit(
+        'add-to-wishlist',
+        createSelectedCartItem(product, getDefaultSize(product), product.colors[0] || '')
+      );
+    },
     toggleSizeFilter: function (size) {
       toggleListValue(this.filters.size, size);
       this.resetPageAndSync();
@@ -328,26 +377,10 @@ export default {
     }
   },
   template: `
-      <div class="container">
-        <router-link to="/" class="back-button" style="color: inherit; text-decoration: none;">
-          &larr; Back to Home
-        </router-link>
-
-        <h1 class="page-title">Product Catalogue</h1>
-
-        <div class="catalogue-toolbar">
-          <p role="status" aria-live="polite">{{ catalogueStatus }}</p>
-          <label for="catalogue-sort">
-            Sort by
-            <select id="catalogue-sort" :value="sortBy" @change="setSort($event.target.value)">
-              <option value="featured">Featured</option>
-              <option value="newest">Newest</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="rating">Highest Rated</option>
-              <option value="name">Name: A to Z</option>
-            </select>
-          </label>
+      <div class="container catalogue">
+        <div class="page-heading">
+          <h1 class="page-title">Product Catalogue</h1>
+          <p class="page-count" role="status" aria-live="polite">{{ catalogueStatus }}</p>
         </div>
 
         <div ref="filterBar" class="filter-bar" @keydown.escape.prevent="closeFilterDropdown(true)">
@@ -361,25 +394,27 @@ export default {
               :aria-label="filterButtonLabel('Category filter', filters.category.length)"
               @click.stop="toggleFilterDropdown('category')"
             >
-              Category <span v-if="filters.category.length" class="filter-badge">{{ filters.category.length }}</span>
+              Category <span v-if="filters.category.length" class="filter-badge" aria-hidden="true" :data-count="filters.category.length"></span>
             </button>
+            <transition name="panel">
             <div v-if="activeFilterDropdown === 'category'" id="category-filter-options" class="filter-dropdown">
               <h2>Category</h2>
-              <div class="filter-options-grid">
+              <div class="filter-options">
                 <button
-                  v-for="(category, index) in filterOptions.categories"
-                  :key="category"
+                  v-for="(option, index) in filterOptions.categories"
+                  :key="option"
                   :ref="filterOptionRef('category', index)"
                   type="button"
-                  class="filter-checkbox"
-                  :class="{ active: isFilterValueActive('category', category) }"
-                  :aria-pressed="String(isFilterValueActive('category', category))"
-                  @click="toggleCategoryFilter(category)"
+                  class="filter-option"
+                  :class="{ active: isFilterValueActive('category', option) }"
+                  :aria-pressed="String(isFilterValueActive('category', option))"
+                  @click="toggleCategoryFilter(option)"
                 >
-                  {{ category }}
+                  {{ option }}
                 </button>
               </div>
             </div>
+            </transition>
           </div>
 
           <div class="filter-dropdown-container">
@@ -392,25 +427,27 @@ export default {
               :aria-label="filterButtonLabel('Size filter', filters.size.length)"
               @click.stop="toggleFilterDropdown('size')"
             >
-              Size <span v-if="filters.size.length" class="filter-badge">{{ filters.size.length }}</span>
+              Size <span v-if="filters.size.length" class="filter-badge" aria-hidden="true" :data-count="filters.size.length"></span>
             </button>
+            <transition name="panel">
             <div v-if="activeFilterDropdown === 'size'" id="size-filter-options" class="filter-dropdown">
               <h2>Size</h2>
-              <div class="filter-options-grid">
+              <div class="filter-options">
                 <button
-                  v-for="(size, index) in filterOptions.sizes"
-                  :key="size"
+                  v-for="(option, index) in filterOptions.sizes"
+                  :key="option"
                   :ref="filterOptionRef('size', index)"
                   type="button"
-                  class="filter-checkbox"
-                  :class="{ active: isFilterValueActive('size', size) }"
-                  :aria-pressed="String(isFilterValueActive('size', size))"
-                  @click="toggleSizeFilter(size)"
+                  class="filter-option"
+                  :class="{ active: isFilterValueActive('size', option) }"
+                  :aria-pressed="String(isFilterValueActive('size', option))"
+                  @click="toggleSizeFilter(option)"
                 >
-                  {{ size }}
+                  {{ option }}
                 </button>
               </div>
             </div>
+            </transition>
           </div>
 
           <div class="filter-dropdown-container">
@@ -420,28 +457,30 @@ export default {
               ref="filter-color"
               :aria-expanded="String(activeFilterDropdown === 'color')"
               aria-controls="color-filter-options"
-              :aria-label="filterButtonLabel('Color filter', filters.color.length)"
+              :aria-label="filterButtonLabel('Colour filter', filters.color.length)"
               @click.stop="toggleFilterDropdown('color')"
             >
-              Color <span v-if="filters.color.length" class="filter-badge">{{ filters.color.length }}</span>
+              Colour <span v-if="filters.color.length" class="filter-badge" aria-hidden="true" :data-count="filters.color.length"></span>
             </button>
+            <transition name="panel">
             <div v-if="activeFilterDropdown === 'color'" id="color-filter-options" class="filter-dropdown">
-              <h2>Color</h2>
-              <div class="filter-options-grid">
+              <h2>Colour</h2>
+              <div class="filter-options">
                 <button
-                  v-for="(color, index) in filterOptions.colors"
-                  :key="color"
+                  v-for="(option, index) in filterOptions.colors"
+                  :key="option"
                   :ref="filterOptionRef('color', index)"
                   type="button"
-                  class="filter-checkbox"
-                  :class="{ active: isFilterValueActive('color', color) }"
-                  :aria-pressed="String(isFilterValueActive('color', color))"
-                  @click="toggleColorFilter(color)"
+                  class="filter-option"
+                  :class="{ active: isFilterValueActive('color', option) }"
+                  :aria-pressed="String(isFilterValueActive('color', option))"
+                  @click="toggleColorFilter(option)"
                 >
-                  {{ color }}
+                  {{ option }}
                 </button>
               </div>
             </div>
+            </transition>
           </div>
 
           <div class="filter-dropdown-container">
@@ -454,17 +493,18 @@ export default {
               :aria-label="filters.priceRange ? 'Price filter, 1 selected' : 'Price filter'"
               @click.stop="toggleFilterDropdown('price')"
             >
-              Price <span v-if="filters.priceRange" class="filter-badge">1</span>
+              Price <span v-if="filters.priceRange" class="filter-badge" aria-hidden="true" data-count="1"></span>
             </button>
+            <transition name="panel">
             <div v-if="activeFilterDropdown === 'price'" id="price-filter-options" class="filter-dropdown">
               <h2>Price</h2>
-              <div class="filter-options-list">
+              <div class="filter-options">
                 <button
                   v-for="(range, index) in filterOptions.priceRanges"
                   :key="range.label"
                   :ref="filterOptionRef('price', index)"
                   type="button"
-                  class="filter-radio"
+                  class="filter-option"
                   :class="{ active: filters.priceRange && filters.priceRange.label === range.label }"
                   :aria-pressed="String(Boolean(filters.priceRange && filters.priceRange.label === range.label))"
                   @click="applyPriceFilter(range)"
@@ -473,111 +513,124 @@ export default {
                 </button>
               </div>
             </div>
+            </transition>
           </div>
 
           <button
             class="filter-button"
             type="button"
             :class="{ active: filters.inStock }"
-            :aria-label="filters.inStock ? 'In-stock filter, active' : 'In-stock filter, inactive'"
             :aria-pressed="String(filters.inStock)"
             @click="toggleInStockFilter"
           >
             In stock
           </button>
 
-          <button class="clear-filters-btn" type="button" @click="clearFilters">Clear All</button>
+          <label class="catalogue-sort" for="catalogue-sort">
+            <span>Sort by</span>
+            <select id="catalogue-sort" :value="sortBy" @change="setSort($event.target.value)">
+              <option value="featured">Featured</option>
+              <option value="newest">Newest</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name">Name: A to Z</option>
+            </select>
+          </label>
         </div>
 
-        <div
-          v-if="filters.size.length || filters.color.length || filters.priceRange || filters.category.length || filters.inStock"
-          class="active-filters"
-        >
-          <span>Active Filters:</span>
+        <div v-if="hasActiveFilters" class="active-filters" role="group" aria-label="Active filters">
+          <button v-if="searchQuery" class="filter-tag" type="button" :aria-label="'Remove keyword ' + searchQuery" @click="removeSearch">
+            “{{ searchQuery }}”
+            <span class="cross" aria-hidden="true"></span>
+          </button>
 
-          <div v-for="size in filters.size" :key="'size-' + size" class="filter-tag">
-            Size: {{ size }}
-            <button type="button" :aria-label="'Remove size filter ' + size" @click="toggleSizeFilter(size)">
-              &times;
-            </button>
-          </div>
+          <button v-for="category in filters.category" :key="'category-' + category" class="filter-tag" type="button" :aria-label="'Remove category filter ' + category" @click="toggleCategoryFilter(category)">
+            {{ category }}
+            <span class="cross" aria-hidden="true"></span>
+          </button>
 
-          <div v-for="color in filters.color" :key="'color-' + color" class="filter-tag">
-            Color: {{ color }}
-            <button type="button" :aria-label="'Remove color filter ' + color" @click="toggleColorFilter(color)">
-              &times;
-            </button>
-          </div>
+          <button v-for="size in filters.size" :key="'size-' + size" class="filter-tag" type="button" :aria-label="'Remove size filter ' + size" @click="toggleSizeFilter(size)">
+            Size {{ size }}
+            <span class="cross" aria-hidden="true"></span>
+          </button>
 
-          <div v-if="filters.priceRange" class="filter-tag">
-            Price: {{ filters.priceRange.label }}
-            <button type="button" :aria-label="'Remove price filter ' + filters.priceRange.label" @click="removePriceFilter">
-              &times;
-            </button>
-          </div>
+          <button v-for="color in filters.color" :key="'color-' + color" class="filter-tag" type="button" :aria-label="'Remove colour filter ' + color" @click="toggleColorFilter(color)">
+            {{ color }}
+            <span class="cross" aria-hidden="true"></span>
+          </button>
 
-          <div v-for="category in filters.category" :key="'category-' + category" class="filter-tag">
-            Category: {{ category }}
-            <button type="button" :aria-label="'Remove category filter ' + category" @click="toggleCategoryFilter(category)">
-              &times;
-            </button>
-          </div>
+          <button v-if="filters.priceRange" class="filter-tag" type="button" :aria-label="'Remove price filter ' + filters.priceRange.label" @click="removePriceFilter">
+            {{ filters.priceRange.label }}
+            <span class="cross" aria-hidden="true"></span>
+          </button>
 
-          <div v-if="filters.inStock" class="filter-tag">
-            Availability: In stock
-            <button type="button" aria-label="Remove in-stock filter" @click="toggleInStockFilter">
-              &times;
-            </button>
-          </div>
+          <button v-if="filters.inStock" class="filter-tag" type="button" :aria-label="'Remove in-stock filter'" @click="toggleInStockFilter">
+            In stock
+            <span class="cross" aria-hidden="true"></span>
+          </button>
+
+          <button class="text-button" type="button" @click="clearFilters">Clear all</button>
         </div>
 
-        <div ref="productResults" class="product-grid" tabindex="-1">
-          <article class="product-item" v-for="product in paginatedProducts" :key="product.id">
-            <div class="product-image-container">
-              <router-link
-                class="product-card-link"
-                :to="'/product/' + product.id"
-                :aria-label="'View details for ' + product.name"
-              >
-                <product-image :src="product.image" :alt="product.name" image-class="product-image"></product-image>
-              </router-link>
-              <button
-                class="quick-add-overlay"
-                type="button"
-                :aria-label="'Quick add ' + product.name + ' to cart'"
-                :disabled="product.stock === 0"
-                @click.stop="openQuickShop(product, $event)"
-              >
-                {{ product.stock === 0 ? 'Unavailable' : '+ Quick Add' }}
-              </button>
-            </div>
-            <div class="product-info">
-              <h2 class="product-name">
-                <router-link :to="'/product/' + product.id">{{ product.name }}</router-link>
-              </h2>
-              <p class="product-description">{{ product.description }}</p>
-              <p class="product-rating" :aria-label="product.rating + ' out of 5 stars'">★ {{ product.rating }}</p>
-              <p class="product-price">{{ formatPrice(product.price) }}</p>
-              <button
-                class="compare-toggle"
-                type="button"
-                :aria-pressed="String(isCompared(product))"
-                @click="$emit('toggle-comparison', product)"
-              >
-                {{ isCompared(product) ? 'Remove from Compare' : 'Compare' }}
-              </button>
-              <button class="add-to-cart" type="button" :disabled="product.stock === 0" @click="addToCart(product)">
-                {{ product.stock === 0 ? 'Unavailable' : 'Add to Cart' }}
-              </button>
-            </div>
-          </article>
+        <div ref="productResults" class="product-results" tabindex="-1" aria-label="Products" role="region">
+          <transition-group tag="div" name="shuffle" class="product-grid">
+            <article class="product-item" data-card v-for="(product, index) in paginatedProducts" :key="product.id">
+              <div class="product-media">
+                <router-link
+                  class="product-card-link"
+                  :to="'/product/' + product.id"
+                  :aria-label="'View details for ' + product.name"
+                >
+                  <product-image
+                    :src="product.image"
+                    alt=""
+                    :data-photo="product.id"
+                    :loading="index < 4 ? 'eager' : 'lazy'"
+                    sizes="(max-width: 768px) 50vw, (max-width: 1100px) 33vw, 25vw"
+                  ></product-image>
+                </router-link>
+                <heart-button
+                  :is-saved="isSaved(product)"
+                  :label="isSaved(product) ? 'Remove ' + product.name + ' from wishlist' : 'Save ' + product.name + ' to wishlist'"
+                  @toggle="toggleSaved(product)"
+                ></heart-button>
+                <button
+                  class="quick-add-overlay"
+                  type="button"
+                  :aria-label="product.stock === 0 ? 'Sold out: ' + product.name : 'Quick add ' + product.name + ' to bag'"
+                  :disabled="product.stock === 0"
+                  @click.stop="openQuickShop(product, $event)"
+                >
+                  <span class="quick-add-label">{{ product.stock === 0 ? 'Sold out' : 'Quick add' }}</span>
+                  <span v-if="product.stock > 0" class="plus" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="product-info">
+                <h2 class="product-name">
+                  <router-link :to="'/product/' + product.id">{{ product.name }}</router-link>
+                </h2>
+                <p class="card-price">{{ formatPrice(product.price) }}</p>
+                <p class="product-colours">{{ product.colors.join(', ') }}</p>
+                <button
+                  class="text-button compare-toggle"
+                  type="button"
+                  :aria-label="(isCompared(product) ? 'Comparing ' : 'Compare ') + product.name"
+                  :aria-pressed="String(isCompared(product))"
+                  @click="$emit('toggle-comparison', product)"
+                >
+                  {{ isCompared(product) ? 'Comparing' : 'Compare' }}
+                </button>
+              </div>
+            </article>
+          </transition-group>
         </div>
 
-        <div v-if="processedProducts.length === 0" class="no-results" role="status">
+        <div v-if="processedProducts.length === 0" class="empty-state" role="status">
           <p>{{ noResultsMessage }}</p>
-          <button class="clear-all-btn" type="button" @click="clearFilters">Clear All Filters</button>
+          <button class="button" type="button" @click="clearFilters">Show everything</button>
         </div>
 
+        <transition :css="false" @leave="closeDialog">
         <quick-shop
           v-if="quickShopProduct"
           :cart="cart"
@@ -585,10 +638,11 @@ export default {
           @add-to-cart="addToCart"
           @close="closeQuickShop"
         ></quick-shop>
+        </transition>
 
         <p class="sr-only" role="status" aria-live="polite">{{ paginationStatus }}</p>
         <nav class="pagination" v-if="totalPages > 1" :aria-label="'Product pages. ' + paginationStatus">
-          <button type="button" aria-label="Previous page" :disabled="currentPage === 1" @click="previousPage">&larr;</button>
+          <button type="button" aria-label="Previous page" :disabled="currentPage === 1" @click="previousPage">Previous</button>
           <button
             type="button"
             v-for="page in pages"
@@ -601,8 +655,8 @@ export default {
           >
             {{ page }}
           </button>
-          <button type="button" aria-label="Next page" :disabled="currentPage === totalPages" @click="nextPage">&rarr;</button>
+          <button type="button" aria-label="Next page" :disabled="currentPage === totalPages" @click="nextPage">Next</button>
         </nav>
       </div>
-    `
+  `
 };

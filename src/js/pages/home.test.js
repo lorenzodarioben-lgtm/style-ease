@@ -36,7 +36,7 @@ describe('home page images', function () {
       HomePage.computed.featuredStyles.call(populatedWrapper.vm).map(function (product) {
         return product.id;
       })
-    ).toEqual([2, 4, 7, 12]);
+    ).toEqual([2, 14, 7, 6, 12, 4, 11, 20]);
 
     emptyWrapper.unmount();
     populatedWrapper.unmount();

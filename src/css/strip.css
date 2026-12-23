@@ -1,0 +1,57 @@
+.product-strip {
+  padding: var(--section) var(--gutter) 0;
+}
+
+.product-strip:last-child {
+  padding-bottom: var(--section);
+}
+
+.product-page .product-strip {
+  padding-bottom: 0;
+  padding-inline: 0;
+}
+
+.strip-grid {
+  display: grid;
+  gap: clamp(32px, 3.6vw, 56px) clamp(10px, 1.4vw, 24px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-top: clamp(20px, 2.4vw, 36px);
+}
+
+.strip-card {
+  display: grid;
+  gap: 2px 16px;
+  grid-template-columns: 1fr auto;
+  text-decoration: none;
+}
+
+.strip-card .photo {
+  aspect-ratio: 4 / 5;
+  grid-column: 1 / -1;
+  margin-bottom: 14px;
+}
+
+.card-name {
+  justify-self: start;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+@media (max-width: 768px) {
+  /* On phones the strips swipe sideways. */
+  .strip-grid {
+    display: flex;
+    margin-inline: calc(var(--gutter) * -1);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .strip-grid li {
+    flex: 0 0 62vw;
+    scroll-snap-align: start;
+  }
+}

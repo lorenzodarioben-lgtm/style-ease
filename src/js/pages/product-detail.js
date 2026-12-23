@@ -1,8 +1,10 @@
+import '../../css/product.css';
 import {
   createCartItem,
   createEmptyReview,
   createSelectedCartItem,
   findProductById,
+  formatPrice,
   getCartProductQuantity,
   getCartItemVariantKey,
   getDefaultSize,
@@ -14,12 +16,24 @@ import {
   sortReviews
 } from '../utils/catalog-utils.js';
 import { products } from '../data/catalog.js';
+import { closeDialog } from '../dialog.js';
+import HeartButton from '../components/heart-button.js';
 import RecentlyViewed from '../components/recently-viewed.js';
 import ProductImage from '../components/product-image.js';
+
+// Care advice follows the material. One washing instruction for boots and knitwear would be wrong.
+const CARE_RULES = [
+  { material: /leather|metal|steel|glass|acetate/i, advice: 'Wipe clean with a soft, dry cloth.' },
+  { material: /nylon|synthetic/i, advice: 'Wipe clean with a damp cloth and air dry.' },
+  { material: /wool|cashmere/i, advice: 'Hand wash cool, or dry clean. Dry flat, away from heat.' }
+];
+const ADDED_MESSAGE_MS = 1800;
+const DEFAULT_CARE = 'Machine wash cold with similar colours. Hang to dry.';
 
 export default {
   name: 'ProductDetailPage',
   components: {
+    HeartButton,
     ProductImage,
     RecentlyViewed
   },
@@ -58,7 +72,9 @@ export default {
   },
   data: function () {
     return {
+      isAdded: false,
       newReview: createEmptyReview(),
+      previewRating: 0,
       product: null,
       reviewStatus: '',
       reviews: [],
@@ -70,6 +86,7 @@ export default {
       showCare: false,
       showShipping: false,
       showSizeGuide: false,
+      showsColour: false,
       sizeGuideTrigger: null
     };
   },
@@ -84,6 +101,19 @@ export default {
             getProductStock(this.product) - getCartProductQuantity(this.cart, this.product.id)
           )
         : 0;
+    },
+    bagState: function () {
+      var id = this.product ? this.product.id : 0;
+
+      return { id: id, quantity: id ? getCartProductQuantity(this.cart, id) : 0 };
+    },
+    careAdvice: function () {
+      var material = this.product ? this.product.material : '';
+      var rule = CARE_RULES.find(function (candidate) {
+        return candidate.material.test(material);
+      });
+
+      return rule ? rule.advice : DEFAULT_CARE;
     },
     isWishlisted: function () {
       var product = this.product;
@@ -154,8 +184,8 @@ export default {
       }
 
       return this.isCompared
-        ? 'Remove ' + this.product.name + ' from comparison'
-        : 'Add ' + this.product.name + ' to comparison';
+        ? 'Remove from comparison: ' + this.product.name
+        : 'Add to comparison: ' + this.product.name;
     },
     stockLabel: function () {
       return this.availableStock > 0
@@ -169,12 +199,31 @@ export default {
       return 'Selected size ' + size + ', colour ' + color + '.';
     }
   },
+  beforeUnmount: function () {
+    clearTimeout(this.addedTimer);
+  },
   watch: {
+    // Confirms on the button itself, and only once the bag has really accepted the style.
+    bagState: function (state, previous) {
+      if (state.id === previous.id && state.quantity > previous.quantity) {
+        clearTimeout(this.addedTimer);
+        this.isAdded = true;
+        this.addedTimer = setTimeout(
+          function () {
+            this.isAdded = false;
+          }.bind(this),
+          ADDED_MESSAGE_MS
+        );
+      }
+    },
     '$route.params.id': function () {
       this.loadProduct();
     }
   },
   methods: {
+    formatPrice: function (price) {
+      return formatPrice(price);
+    },
     handleAddToCart: function () {
       if (!this.product) {
         return;
@@ -191,9 +240,12 @@ export default {
       var product = findProductById(productId);
 
       this.product = product || null;
+      this.isAdded = false;
+      this.previewRating = 0;
       this.showCare = false;
       this.showShipping = false;
       this.showSizeGuide = false;
+      this.showsColour = false;
       this.sizeGuideTrigger = null;
       this.newReview = createEmptyReview();
       this.reviewStatus = '';
@@ -212,6 +264,12 @@ export default {
       this.selectedSize = getDefaultSize(product);
       this.$emit('view-product', product);
     },
+    // Only a mouse can hover. A finger would leave the preview stuck on.
+    previewStar: function (event, star) {
+      if (event.pointerType === 'mouse') {
+        this.previewRating = star;
+      }
+    },
     setRating: function (rating) {
       this.newReview.rating = rating;
       this.reviewStatus = 'Selected ' + rating + ' out of 5 stars.';
@@ -219,6 +277,7 @@ export default {
     setSelectedSize: function (size) {
       this.selectedSize = size;
     },
+    closeDialog: closeDialog,
     closeSizeGuide: function () {
       var trigger = this.sizeGuideTrigger;
 
@@ -324,26 +383,40 @@ export default {
     }
   },
   template: `
-      <div class="container" v-if="product">
-        <router-link to="/products" class="back-button">&larr; Back to Products</router-link>
+      <div class="container product-page" v-if="product">
 
         <div class="product-detail">
           <div class="product-detail-image">
             <product-image
+              :key="product.id"
               :src="product.image"
               :alt="product.name"
-              image-class="product-detail-image-element"
+              :colour="showsColour"
+              iris
+              :data-photo="product.id"
               loading="eager"
+              fetch-priority="high"
               sizes="(max-width: 768px) 100vw, 50vw"
             ></product-image>
+            <button
+              class="colour-toggle"
+              type="button"
+              :aria-pressed="String(showsColour)"
+              @click="showsColour = !showsColour"
+            >
+              See it in colour
+            </button>
           </div>
 
           <div class="product-detail-info">
+            <router-link class="text-button product-category" :to="{ path: '/products', query: { category: product.category } }">
+              All {{ product.category }}
+            </router-link>
             <h1 class="product-detail-title">{{ product.name }}</h1>
 
             <div class="product-price-stock">
-              <p class="product-detail-price">\${{ product.price }}</p>
-              <span class="in-stock" :class="{ 'out-of-stock': availableStock === 0 }">{{ stockLabel }}</span>
+              <p class="product-detail-price">{{ formatPrice(product.price) }}</p>
+              <span class="stock-note" :class="{ 'out-of-stock': availableStock === 0 }">{{ stockLabel }}</span>
             </div>
 
             <div class="product-options">
@@ -362,7 +435,7 @@ export default {
                   </button>
                 </div>
                 <button
-                  class="size-guide-button"
+                  class="text-button size-guide-button"
                   type="button"
                   aria-haspopup="dialog"
                   @click="openSizeGuide($event)"
@@ -372,7 +445,7 @@ export default {
               </fieldset>
 
               <div class="option-group">
-                <label :for="'product-color-' + product.id">Color:</label>
+                <label :for="'product-color-' + product.id">Colour</label>
                 <select
                   :id="'product-color-' + product.id"
                   v-model="selectedColor"
@@ -385,13 +458,12 @@ export default {
                 </select>
               </div>
 
-              <div class="option-group">
-                <label :for="'product-quantity-' + product.id">Quantity:</label>
+              <div v-if="availableStock > 0" class="option-group">
+                <label :for="'product-quantity-' + product.id">Quantity</label>
                 <select
                   :id="'product-quantity-' + product.id"
                   v-model.number="selectedQuantity"
                   class="option-select"
-                  :disabled="availableStock === 0"
                   :aria-describedby="'selected-variant-status-' + product.id"
                 >
                   <option v-for="quantity in quantityOptions" :key="quantity" :value="quantity">
@@ -399,52 +471,45 @@ export default {
                   </option>
                 </select>
               </div>
-              </div>
-              <p :id="'selected-variant-status-' + product.id" class="selected-variant-status" role="status" aria-live="polite" aria-atomic="true">
-                {{ selectedVariantStatus }}
-              </p>
+            </div>
+            <p :id="'selected-variant-status-' + product.id" class="selected-variant-status" role="status" aria-live="polite" aria-atomic="true">
+              {{ selectedVariantStatus }}
+            </p>
 
             <div class="action-buttons">
               <button
-                class="add-to-cart-detail"
+                class="button add-to-cart-detail"
+                :class="{ 'is-added': isAdded }"
                 type="button"
                 :disabled="availableStock === 0"
                 @click="handleAddToCart"
               >
-                {{ availableStock === 0 ? 'Unavailable' : 'Add to Bag' }}
+                <span class="add-label">{{ availableStock === 0 && !isAdded ? 'Unavailable' : 'Add to Bag' }}</span>
+                <span class="added-label" aria-hidden="true">
+                  <svg class="tick" viewBox="0 0 20 20"><path d="M3.5 10.5l4.2 4.2 8.8-9.4" /></svg>
+                  Added
+                </span>
               </button>
 
-              <button
-                class="wishlist-btn"
-                type="button"
-                :class="{ liked: isWishlisted }"
-                :aria-label="wishlistLabel"
-                :aria-pressed="String(isWishlisted)"
-                @click="toggleWishlist"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                  fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path
-                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5
-                    5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"
-                  />
-                </svg>
-              </button>
+              <heart-button :is-saved="isWishlisted" :label="wishlistLabel" @toggle="toggleWishlist"></heart-button>
 
+            </div>
+
+            <div class="secondary-actions">
               <button
-                class="compare-toggle"
+                class="text-button compare-toggle"
                 type="button"
                 :aria-label="comparisonLabel"
                 :aria-pressed="String(isCompared)"
                 @click="toggleComparison"
               >
-                {{ isCompared ? 'Remove from Compare' : 'Compare' }}
+                {{ isCompared ? 'Remove from comparison' : 'Add to comparison' }}
               </button>
-              <button class="share-product" type="button" @click="copyProductLink">Copy product link</button>
+              <button class="text-button share-product" type="button" @click="copyProductLink">Copy product link</button>
             </div>
-            <p class="sr-only" role="status" aria-live="polite">{{ shareStatus }}</p>
+            <p class="share-status" role="status" aria-live="polite"><span v-if="shareStatus" class="arrives">{{ shareStatus }}</span></p>
 
+            <transition :css="false" @leave="closeDialog">
             <dialog
               v-if="showSizeGuide"
               ref="sizeGuide"
@@ -455,7 +520,7 @@ export default {
               <div class="size-guide-content">
                 <div class="size-guide-heading">
                   <h2 id="size-guide-title">Size guide</h2>
-                  <button class="quick-shop-close" type="button" aria-label="Close size guide" @click="closeSizeGuide">&times;</button>
+                  <button class="dialog-close" type="button" aria-label="Close size guide" @click="closeSizeGuide"><span class="cross" aria-hidden="true"></span></button>
                 </div>
                 <p>Start with your usual size. If you are between sizes or prefer a more relaxed drape, choose the next size up.</p>
                 <dl class="size-guide-notes">
@@ -469,21 +534,20 @@ export default {
                   </div>
                 </dl>
                 <p><strong>Available for this style:</strong> {{ product.sizes.join(', ') }}</p>
-                <button class="back-checkout-btn" type="button" @click="closeSizeGuide">Done</button>
+                <button class="button" type="button" @click="closeSizeGuide">Done</button>
               </div>
             </dialog>
+            </transition>
 
             <div class="product-description">
               <h2>Description</h2>
               <p>{{ product.details }}</p>
 
-              <h2>Features</h2>
-              <ul class="feature-list">
-                <li>Premium quality material</li>
-                <li>Geometric design elements</li>
-                <li>Modern architectural aesthetic</li>
-                <li>Sustainable production</li>
-              </ul>
+              <dl class="product-facts">
+                <div><dt>Material</dt><dd>{{ product.material }}</dd></div>
+                <div><dt>Sizes</dt><dd>{{ product.sizes.join(', ') }}</dd></div>
+                <div><dt>Colours</dt><dd>{{ product.colors.join(', ') }}</dd></div>
+              </dl>
             </div>
 
             <div class="accordion-group">
@@ -495,12 +559,12 @@ export default {
                   :aria-controls="'shipping-content-' + product.id"
                   @click="toggleAccordion('shipping')"
                 >
-                  Shipping & Returns
-                  <span aria-hidden="true">{{ showShipping ? '-' : '+' }}</span>
+                  Delivery and returns
+                  <span class="plus" aria-hidden="true"></span>
                 </button>
-                <div :id="'shipping-content-' + product.id" class="accordion-content" v-show="showShipping">
-                  <p>We offer free worldwide shipping. Returns are accepted within 30 days of purchase.</p>
-                </div>
+                <div :id="'shipping-content-' + product.id" class="accordion-panel" :class="{ 'is-open': showShipping }"><div class="accordion-content">
+                  <p>Style Ease is a demo shop. Orders are not charged or shipped, so there is nothing to return.</p>
+                </div></div>
               </div>
 
               <div class="accordion-item">
@@ -511,23 +575,23 @@ export default {
                   :aria-controls="'care-content-' + product.id"
                   @click="toggleAccordion('care')"
                 >
-                  Care Instructions
-                  <span aria-hidden="true">{{ showCare ? '-' : '+' }}</span>
+                  Care
+                  <span class="plus" aria-hidden="true"></span>
                 </button>
-                <div :id="'care-content-' + product.id" class="accordion-content" v-show="showCare">
-                  <p>Machine wash cold with like colors. Tumble dry low or hang dry. Do not bleach.</p>
-                </div>
+                <div :id="'care-content-' + product.id" class="accordion-panel" :class="{ 'is-open': showCare }"><div class="accordion-content">
+                  <p>{{ careAdvice }}</p>
+                </div></div>
               </div>
             </div>
 
             <div class="review-section">
-              <h2>Submit Your Review</h2>
+              <h2>Write a review</h2>
 
               <form @submit.prevent="submitReview">
                 <fieldset class="star-rating" aria-describedby="review-rating-help">
                   <legend>Your rating</legend>
                   <p id="review-rating-help" class="sr-only">Choose a rating from 1 to 5 stars.</p>
-                  <div class="star-rating-controls">
+                  <div class="star-rating-controls" @pointerleave="previewRating = 0">
                     <template v-for="star in 5" :key="star">
                       <input
                         :id="'review-rating-' + product.id + '-' + star"
@@ -542,27 +606,28 @@ export default {
                       <label
                         :for="'review-rating-' + product.id + '-' + star"
                         class="star"
-                        :class="{ filled: star <= newReview.rating }"
+                        :class="{ filled: star <= (previewRating || newReview.rating), 'is-chosen': star === newReview.rating }"
+                        :style="{ '--i': star - 1 }"
                         aria-hidden="true"
-                      >&#9733;</label>
+                        @pointerenter="previewStar($event, star)"
+                      ><span class="star-shape"></span></label>
                     </template>
                   </div>
                 </fieldset>
 
-                <label class="sr-only" :for="'review-comment-' + product.id">Review comment</label>
+                <label :for="'review-comment-' + product.id">Your comments (optional)</label>
                 <textarea
                   :id="'review-comment-' + product.id"
                   v-model="newReview.comment"
                   maxlength="500"
                   :aria-describedby="'review-character-count-' + product.id"
-                  placeholder="Write your review here (optional)"
                   rows="3"
                 ></textarea>
                 <p :id="'review-character-count-' + product.id" class="review-character-count">
                   {{ reviewCharacterCount }} of 500 characters used
                 </p>
 
-                <button class="submit-review-btn" type="submit" :disabled="!newReview.rating">Submit</button>
+                <button class="button button-outline submit-review-btn" type="submit" :disabled="!newReview.rating">Submit review</button>
               </form>
 
               <p class="sr-only" role="status" aria-live="polite">{{ reviewStatus }}</p>
@@ -581,6 +646,7 @@ export default {
                   <option value="highest-rating">Highest rating</option>
                 </select>
               </label>
+              <transition-group tag="div" name="review">
               <div class="review" v-for="(review, index) in orderedReviews" :key="review.createdAt || index">
                 <p class="sr-only">{{ review.rating }} out of 5 stars</p>
                 <div class="review-rating">
@@ -590,11 +656,11 @@ export default {
                     class="star"
                     :class="{ filled: star <= review.rating }"
                     aria-hidden="true"
-                  >&#9733;</span>
+                  ><span class="star-shape"></span></span>
                 </div>
                 <p class="review-comment" v-if="review.comment">{{ review.comment }}</p>
-                <hr>
               </div>
+              </transition-group>
             </div>
           </div>
         </div>
@@ -612,9 +678,10 @@ export default {
         ></recently-viewed>
       </div>
 
-      <div class="container" v-else>
-        <router-link to="/products" class="back-button">&larr; Back to Products</router-link>
+      <div class="container empty-state" v-else>
         <h1 class="page-title">Product Not Found</h1>
+        <p>This style is not in the catalogue.</p>
+        <router-link to="/products" class="button">Browse the Catalogue</router-link>
       </div>
     `
 };

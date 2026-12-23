@@ -1,0 +1,618 @@
+/* Matches Arial to Inter's proportions, so text does not move when Inter arrives. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: dark;
+  --black: #000;
+  --ink: #0d0d0d;
+  --line: #2b2b2b;
+  --edge: #767676;
+  --muted: #a8a8a8;
+  --silver: #d6d6d6;
+  --white: #fff;
+  --gutter: clamp(16px, 3.2vw, 56px);
+  --header: 64px;
+  --section: clamp(72px, 10vw, 160px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--black);
+  scroll-padding-top: calc(var(--header) + 16px);
+  scrollbar-color: #555 #000;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font:
+    400 1rem/1.6 'Inter',
+    'Inter Fallback',
+    sans-serif;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--white);
+  color: var(--black);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+/* Holds the footer below the fold while a page loads, so nothing jumps. */
+main {
+  display: block;
+  min-height: 100vh;
+}
+
+main:focus,
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.sr-only {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.skip-link {
+  background: var(--white);
+  color: var(--black);
+  font-weight: 600;
+  left: 12px;
+  padding: 12px 16px;
+  position: fixed;
+  top: 10px;
+  transform: translateY(-200%);
+  z-index: 60;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.container {
+  padding: clamp(28px, 4vw, 64px) var(--gutter) var(--section);
+}
+
+.page-title {
+  font-size: clamp(2rem, 4vw, 3.75rem);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.section-title {
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+}
+
+.button {
+  align-items: center;
+  background: var(--white);
+  border: 1px solid var(--white);
+  color: var(--black);
+  display: inline-flex;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  justify-content: center;
+  line-height: 1.2;
+  min-height: 52px;
+  padding: 14px 28px;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s,
+    color 0.25s,
+    transform 0.25s var(--ease);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.button-outline {
+  background: none;
+  border-color: var(--edge);
+  color: var(--white);
+}
+
+@media (hover: hover) {
+  .button:not(:disabled):hover {
+    background: var(--silver);
+    border-color: var(--silver);
+  }
+
+  .button-outline:not(:disabled):hover {
+    background: none;
+    border-color: var(--white);
+  }
+}
+
+.button:disabled {
+  background: var(--ink);
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.text-button {
+  align-items: center;
+  color: var(--muted);
+  display: inline-flex;
+  font-size: 0.875rem;
+  min-height: 32px;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+}
+
+.text-button:hover,
+.text-button[aria-pressed='true'] {
+  color: var(--white);
+  text-decoration-color: currentcolor;
+}
+
+.cross,
+.plus {
+  background:
+    linear-gradient(currentcolor, currentcolor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentcolor, currentcolor) center / 1.5px 100% no-repeat;
+  display: inline-block;
+  flex: none;
+  height: 13px;
+  width: 13px;
+}
+
+.cross {
+  transform: rotate(45deg);
+}
+
+select,
+input:not([type='radio']),
+textarea {
+  background-color: var(--ink);
+  border: 1px solid var(--edge);
+  caret-color: var(--white);
+  font-size: 1rem;
+  min-height: 48px;
+  padding: 10px 14px;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fff' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+  background-size: 12px;
+  cursor: pointer;
+  padding-right: 40px;
+}
+
+select option {
+  background: var(--ink);
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--white);
+}
+
+/* One response everywhere: under a pointer a photograph returns to its own colours and eases three
+   percent closer. On the product page the colour opens from the pointer instead, without moving. */
+.photo {
+  background: #141414;
+  display: block;
+  overflow: hidden;
+  position: relative;
+}
+
+.photo picture {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.photo img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+@media (hover: hover) {
+  .photo:not(.has-iris) img {
+    transition: transform 0.9s var(--ease);
+  }
+
+  .photo.is-lit:not(.has-iris) img {
+    transform: scale(1.03);
+  }
+}
+
+.photo picture:first-child {
+  transition: opacity 0.6s ease-out;
+}
+
+.photo.is-waiting picture:first-child {
+  opacity: 0;
+}
+
+.photo .photo-colour {
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  transition: opacity 0.5s;
+}
+
+.photo.shows-colour .photo-colour {
+  opacity: 1;
+}
+
+.photo.has-iris .photo-colour {
+  clip-path: circle(0 at var(--iris-x, 50%) var(--iris-y, 50%));
+  opacity: 1;
+  transition: clip-path 1s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.photo.has-iris.shows-colour .photo-colour {
+  clip-path: circle(142% at var(--iris-x, 50%) var(--iris-y, 50%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo.has-iris .photo-colour {
+    transition: none;
+  }
+}
+
+.card-price {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-state {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 46vh;
+  padding-block: clamp(32px, 5vw, 72px);
+}
+
+.empty-state > p {
+  color: var(--muted);
+  font-size: 1.125rem;
+  max-width: 48ch;
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.option-group legend,
+.option-group label,
+.quick-shop-content legend,
+.quick-shop-content label,
+.form-section label,
+.review-section label:not(.star),
+.star-rating legend {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* Label and value rows, shared by product facts, totals and delivery details. */
+.product-facts div,
+.summary-lines div,
+.delivery-review dl div {
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.product-facts dt,
+.summary-lines dt,
+.delivery-review dt {
+  color: var(--muted);
+}
+
+.product-facts dd,
+.delivery-review dd {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* Underlines draw in from the left and leave to the right. */
+.header-link,
+.footer-links a,
+.menu-panel a,
+.product-name a,
+.card-name,
+.category-link h3,
+.cart-item-info h2 a,
+.comparison-product h2 a {
+  background: linear-gradient(currentcolor, currentcolor) 100% 100% / 0 1px no-repeat;
+  text-decoration: none;
+  transition:
+    background-size 0.4s var(--ease),
+    color 0.2s;
+}
+
+[aria-current='page']:is(.header-link, .menu-panel a) {
+  background-size: 100% 1px;
+}
+
+@media (hover: hover) {
+  .header-link:hover,
+  .footer-links a:hover,
+  .menu-panel a:hover,
+  .product-name a:hover,
+  .strip-card:hover .card-name,
+  .category-link:hover h3,
+  .cart-item-info h2 a:hover,
+  .comparison-product h2 a:hover {
+    background-position: 0 100%;
+    background-size: 100% 1px;
+  }
+}
+
+.heart {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.heart svg {
+  height: 20px;
+  overflow: visible;
+  width: 20px;
+}
+
+.heart-line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.heart-fill {
+  fill: currentcolor;
+  opacity: 0;
+  transform: scale(0.3);
+  transform-origin: 50% 54%;
+  transition:
+    opacity 0.25s,
+    transform 0.5s var(--ease);
+}
+
+.heart.is-saved .heart-fill {
+  opacity: 1;
+  transform: none;
+}
+
+.heart.is-beating svg {
+  animation: heart-beats 0.6s ease-in-out;
+}
+
+@keyframes heart-beats {
+  30% {
+    transform: scale(0.88);
+  }
+
+  65% {
+    transform: scale(1.1);
+  }
+}
+
+/* A tick that draws itself. */
+.tick {
+  fill: none;
+  height: 20px;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  width: 20px;
+}
+
+.tick path {
+  stroke-dasharray: 20;
+}
+
+.arrives,
+.empty-state,
+.filter-tag,
+.field-error,
+.form-error,
+.checkout-fieldset,
+.checkout-steps > section:not(.delivery-progress),
+.order-confirmation {
+  animation: arrives 0.45s var(--ease);
+}
+
+@keyframes arrives {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* A price that has just been worked out again. */
+.refreshes {
+  animation: refreshes 0.4s ease-out;
+  display: inline-block;
+}
+
+@keyframes refreshes {
+  from {
+    opacity: 0.2;
+  }
+}
+
+/* Filtering, sorting and removing: what stays glides to its new place and what is new fades in. */
+.shuffle-move {
+  transition: transform 0.55s var(--ease);
+}
+
+.shuffle-enter-active {
+  transition: opacity 0.45s ease-out;
+}
+
+.shuffle-enter-from {
+  opacity: 0;
+}
+
+.shuffle-leave-active {
+  display: none !important;
+}
+
+.count-enter-active,
+.count-leave-active {
+  transition:
+    opacity 0.3s,
+    transform 0.45s var(--ease);
+}
+
+.count-enter-from {
+  opacity: 0;
+  transform: translateY(90%);
+}
+
+.count-leave-to {
+  opacity: 0;
+  transform: translateY(-90%);
+}
+
+/* Pages cross-fade, the new one settling into place. Opening a product also carries its
+   photograph across to the next page. */
+::view-transition-old(root) {
+  animation-duration: 0.2s;
+}
+
+::view-transition-new(root) {
+  animation: page-settles 0.5s var(--ease) both;
+}
+
+@keyframes page-settles {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+::view-transition-group(product-photo) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease);
+}
+
+::view-transition-group(site-header) {
+  z-index: 3;
+}
+
+::view-transition-old(product-photo),
+::view-transition-new(product-photo) {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}

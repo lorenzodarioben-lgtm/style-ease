@@ -1,3 +1,4 @@
+import '../../css/commerce.css';
 import { calculateCartTotal, formatPrice } from '../utils/catalog-utils.js';
 import DeliveryProgress from '../components/delivery-progress.js';
 
@@ -184,10 +185,10 @@ export default {
   },
   template: `
     <div class="container">
-      <router-link to="/cart" class="back-button">&larr; Back to Cart</router-link>
       <h1 class="page-title">Checkout</h1>
 
       <div v-if="orderPlaced" class="order-confirmation" role="status" aria-live="polite">
+        <svg class="tick confirmation-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.2 8.8-9.4" /></svg>
         <h2 ref="confirmationHeading" tabindex="-1">Order request received, {{ name }}.</h2>
         <p>This portfolio demonstration does not process payments or create real orders.</p>
         <p>Delivery details: {{ address }}, {{ city }}, {{ postcode }}</p>
@@ -195,24 +196,25 @@ export default {
         <router-link
           v-if="latestOrder"
           :to="{ path: '/orders', query: { receipt: latestOrder.id } }"
-          class="back-checkout-btn"
+          class="button"
         >View Demo Receipt</router-link>
-        <router-link to="/" class="hero-cta">Return to Home</router-link>
+        <router-link to="/" class="button button-outline">Return to Home</router-link>
       </div>
 
-      <form v-else class="checkout-form" novalidate @submit.prevent="step === 1 ? goToPayment() : placeOrder()">
-        <ol class="checkout-steps" aria-label="Checkout progress">
-          <li :class="{ active: step === 1 }" :aria-current="step === 1 ? 'step' : null">1. Shipping</li>
-          <li :class="{ active: step === 2 }" :aria-current="step === 2 ? 'step' : null">2. Review</li>
-        </ol>
+      <section v-else-if="cart.length === 0" class="empty-state">
+        <p>Your bag is empty. Add a style before you check out.</p>
+        <router-link to="/products" class="button">Browse the Catalogue</router-link>
+      </section>
 
+      <form v-else class="checkout-form" novalidate @submit.prevent="step === 1 ? goToPayment() : placeOrder()">
+        <div class="checkout-steps">
         <delivery-progress :current-step="step + 1"></delivery-progress>
 
         <p v-if="validationError" id="checkout-error" ref="checkoutError" class="form-error" role="alert" tabindex="-1">{{ validationError }}</p>
 
         <fieldset v-if="step === 1" class="checkout-fieldset">
           <legend>Shipping details</legend>
-          <p class="checkout-note">For demonstration only. Do not enter sensitive payment information.</p>
+          <p class="checkout-note">Made-up details are fine here.</p>
 
           <div class="form-section">
             <label for="checkout-name">Full name</label>
@@ -245,7 +247,7 @@ export default {
             </div>
           </div>
 
-          <button class="checkout-btn" type="submit">Continue to Review</button>
+          <button class="button checkout-btn" type="submit">Continue to Review</button>
         </fieldset>
 
         <section v-else aria-labelledby="review-order-title">
@@ -275,20 +277,22 @@ export default {
               </div>
             </dl>
           </section>
-          <div class="order-summary">
-            <h3>Order Summary</h3>
-            <ul>
-              <li v-for="item in cart" :key="item.id + item.selectedSize + item.selectedColor">
-                {{ orderItemDescription(item) }}
-              </li>
-            </ul>
-            <p><strong>Total: {{ formatPrice(totalPrice) }}</strong></p>
-          </div>
           <div class="checkout-navigation">
-            <button class="back-checkout-btn" type="button" @click="returnToShipping">Edit shipping details</button>
-            <button class="checkout-btn" type="submit">Confirm Demo Order</button>
+            <button class="button button-outline" type="button" @click="returnToShipping">Edit shipping details</button>
+            <button class="button checkout-btn" type="submit">Confirm Demo Order</button>
           </div>
         </section>
+        </div>
+
+        <aside class="order-summary" aria-labelledby="order-summary-title">
+          <h2 id="order-summary-title">Order summary</h2>
+          <ul>
+            <li v-for="item in cart" :key="item.id + item.selectedSize + item.selectedColor">
+              {{ orderItemDescription(item) }}
+            </li>
+          </ul>
+          <p><strong>Total: {{ formatPrice(totalPrice) }}</strong></p>
+        </aside>
       </form>
     </div>
   `

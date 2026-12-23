@@ -1,3 +1,4 @@
+import '../../css/commerce.css';
 import {
   calculateCartQuantity,
   calculateCartTotal,
@@ -5,8 +6,7 @@ import {
   getCartProductQuantity,
   getCartItemQuantity,
   getCartItemVariantKey,
-  getProductStock,
-  truncateText
+  getProductStock
 } from '../utils/catalog-utils.js';
 import DeliveryProgress from '../components/delivery-progress.js';
 import ProductImage from '../components/product-image.js';
@@ -50,7 +50,7 @@ export default {
       var item = this.cart[index];
 
       if (item) {
-        this.cartStatus = item.name + ' removed from your cart.';
+        this.cartStatus = item.name + ' removed from your bag.';
       }
 
       this.$emit('remove-from-cart', index);
@@ -64,7 +64,7 @@ export default {
       }
     },
     removeButtonLabel: function (item) {
-      return 'Remove ' + item.name + ' from cart';
+      return 'Remove ' + item.name + ' from bag';
     },
     formatPrice: function (price) {
       return formatPrice(price);
@@ -87,9 +87,6 @@ export default {
           }
         }.bind(this)
       );
-    },
-    truncate: function (text, length) {
-      return truncateText(text, length);
     },
     updateQuantity: function (index, quantity) {
       var item = this.cart[index];
@@ -116,7 +113,7 @@ export default {
         item.name +
         ' quantity updated to ' +
         nextQuantity +
-        '. Cart total ' +
+        '. Bag total ' +
         formatPrice(calculateCartTotal(nextCart)) +
         '.';
     },
@@ -134,27 +131,26 @@ export default {
   },
   template: `
       <div class="container">
-        <router-link to="/" class="back-button">&larr; Back to Home</router-link>
-        <h1 class="page-title">Shopping Cart</h1>
+        <h1 class="page-title">Shopping Bag</h1>
         <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ cartStatus }}</p>
 
-        <div v-if="cart.length === 0" ref="emptyCart" class="empty-cart" role="status" tabindex="-1">
-          <p>Your cart is empty</p>
-          <router-link to="/products" class="hero-cta">Continue Shopping</router-link>
+        <div v-if="cart.length === 0" ref="emptyCart" class="empty-state" role="status" tabindex="-1">
+          <p>Your bag is empty.</p>
+          <router-link to="/products" class="button">Explore the Collection</router-link>
         </div>
 
         <div v-else class="cart-content">
-          <div class="cart-items" role="list" aria-label="Cart items">
+          <transition-group tag="div" name="shuffle" class="cart-items" role="list" aria-label="Bag items">
             <div class="cart-item" role="listitem" v-for="(item, index) in cart" :key="cartItemKey(item, index)">
               <div class="cart-item-image-container">
                 <router-link :to="'/product/' + item.id" :aria-label="'View ' + item.name + ' details'">
-                  <product-image :src="item.image" :alt="item.name" image-class="cart-item-image"></product-image>
+                  <product-image :src="item.image" alt="" sizes="(max-width: 768px) 30vw, 180px"></product-image>
                 </router-link>
               </div>
 
               <div class="cart-item-info">
-                <h2><router-link :to="'/product/' + item.id">{{ truncate(item.name, 20) }}</router-link></h2>
-                <p v-if="item.selectedColor">Color: {{ item.selectedColor }}</p>
+                <h2><router-link :to="'/product/' + item.id">{{ item.name }}</router-link></h2>
+                <p v-if="item.selectedColor">Colour: {{ item.selectedColor }}</p>
                 <p v-if="item.selectedSize">Size: {{ item.selectedSize }}</p>
                 <p class="cart-item-price">{{ formatPrice(item.price) }} each</p>
                 <p :id="'cart-availability-' + index" class="cart-item-availability">{{ availabilityLabel(item, index) }}</p>
@@ -190,34 +186,38 @@ export default {
                 </button>
               </div>
 
-              <p class="cart-item-total">{{ formatPrice(item.price * item.quantity) }}</p>
+              <p class="cart-item-total"><span :key="item.quantity" class="refreshes">{{ formatPrice(item.price * item.quantity) }}</span></p>
 
-              <button
-                class="remove-item"
-                type="button"
-                :ref="'remove-cart-item-' + index"
-                :aria-label="removeButtonLabel(item)"
-                @click="removeFromCart(index)"
-              >
-                Remove
-              </button>
-              <button
-                class="save-for-later"
-                type="button"
-                :aria-label="'Save ' + item.name + ' for later'"
-                @click="saveForLater(index)"
-              >
-                Save for later
-              </button>
+              <div class="cart-item-actions">
+                <button
+                  class="text-button remove-item"
+                  type="button"
+                  :ref="'remove-cart-item-' + index"
+                  :aria-label="removeButtonLabel(item)"
+                  @click="removeFromCart(index)"
+                >
+                  Remove
+                </button>
+                <button
+                  class="text-button save-for-later"
+                  type="button"
+                  :aria-label="'Save for later: ' + item.name"
+                  @click="saveForLater(index)"
+                >
+                  Save for later
+                </button>
+              </div>
             </div>
-          </div>
+          </transition-group>
 
           <section class="cart-summary" aria-labelledby="cart-summary-title">
-            <h2 id="cart-summary-title">Order Summary</h2>
-            <p>Total Items: {{ cartItemCount }}</p>
-            <p>Total Price: {{ formatPrice(totalPrice) }}</p>
+            <h2 id="cart-summary-title">Order summary</h2>
+            <dl class="summary-lines">
+              <div><dt>Items</dt><dd>{{ cartItemCount }}</dd></div>
+              <div class="summary-total"><dt>Total</dt><dd><span :key="totalPrice" class="refreshes">{{ formatPrice(totalPrice) }}</span></dd></div>
+            </dl>
             <delivery-progress :current-step="1"></delivery-progress>
-            <button class="checkout-btn" type="button" @click="goToCheckout">Proceed to Checkout</button>
+            <button class="button checkout-btn" type="button" @click="goToCheckout">Proceed to Checkout</button>
           </section>
         </div>
       </div>
