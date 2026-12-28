@@ -24,7 +24,10 @@ function createProductsContext(overrides) {
 
 describe('products page options', function () {
   it('restores supported catalogue filters and canonicalizes an out-of-range page', function () {
-    var context = createProductsContext({ $route: { query: { category: 'Jeans', page: '2' } } });
+    var context = createProductsContext({
+      itemsPerPage: ProductsPage.data().itemsPerPage,
+      $route: { query: { category: 'Jeans', page: '2' } }
+    });
 
     ProductsPage.methods.applyRouteState.call(context);
 
@@ -136,7 +139,7 @@ describe('products page options', function () {
     var result = ProductsPage.computed.paginatedProducts.call(context);
 
     expect(result).toEqual(products.slice(6, 12));
-    expect(products).toHaveLength(43);
+    expect(products).toHaveLength(96);
   });
 
   it('moves focus to refreshed catalogue results after changing pages', function () {

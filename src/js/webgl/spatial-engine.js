@@ -281,10 +281,11 @@ export function createSpatialArchiveEngine(canvas, items, callbacks) {
 
   // Colossal globe geometry: radius 14.5 creates a refined, understated planetary horizon curve
   // that fills wide monitors edge-to-edge without showing a visible sphere boundary.
+  // 12x8 = 96 slots gives every single product in the 96-piece archive its own unique tile.
   var RADIUS = 14.5;
   var BASE_CAM_DIST = 3.25;
-  var COLS = 11;
-  var ROWS = 7;
+  var COLS = 12;
+  var ROWS = 8;
   var TILE_SPAN_LON = 0.076;
   var TILE_SPAN_LAT = 0.095;
   var CELL_LON = 0.102;
@@ -301,6 +302,7 @@ export function createSpatialArchiveEngine(canvas, items, callbacks) {
     if (!textureMap[product.id]) {
       textureMap[product.id] = {
         bwReady: false,
+        bwRequested: false,
         bwTex: placeholder,
         colorReady: false,
         colorRequested: false,
@@ -384,7 +386,41 @@ export function createSpatialArchiveEngine(canvas, items, callbacks) {
     return tex;
   }
 
-  function loadImage(src, onReady) {
+  // Throttled priority texture queue keeps initial paint instant and avoids flooding
+  // mobile decoders/HTTP connections across all 96 archive pieces.
+  var MAX_CONCURRENT_LOADS = 6;
+  var activeLoads = 0;
+  var loadQueue = [];
+
+  function pumpLoadQueue() {
+    while (!state.destroyed && activeLoads < MAX_CONCURRENT_LOADS && loadQueue.length > 0) {
+      var job = loadQueue.shift();
+
+      activeLoads += 1;
+      loadImage(job.src, job.onReady, function () {
+        activeLoads = Math.max(0, activeLoads - 1);
+        pumpLoadQueue();
+      });
+    }
+  }
+
+  function enqueueImage(src, onReady, urgent) {
+    if (state.destroyed) {
+      return;
+    }
+
+    var job = { onReady: onReady, src: src };
+
+    if (urgent) {
+      loadQueue.unshift(job);
+    } else {
+      loadQueue.push(job);
+    }
+
+    pumpLoadQueue();
+  }
+
+  function loadImage(src, onReady, onDone) {
     var img = new Image();
 
     img.decoding = 'async';
@@ -395,24 +431,52 @@ export function createSpatialArchiveEngine(canvas, items, callbacks) {
         onReady(tex);
         wake();
       }
+
+      if (onDone) {
+        onDone();
+      }
+    };
+    img.onerror = function () {
+      if (onDone) {
+        onDone();
+      }
     };
     img.src = src;
   }
 
-  function ensureColorTexture(record) {
+  function ensureBWTexture(record, urgent) {
+    if (record.bwRequested || state.destroyed) {
+      return;
+    }
+
+    record.bwRequested = true;
+    enqueueImage(
+      baseUrl + record.product.image + '-480.webp',
+      function (tex) {
+        record.bwTex = tex;
+        record.bwReady = true;
+      },
+      urgent
+    );
+  }
+
+  function ensureColorTexture(record, urgent) {
     if (record.colorRequested || state.destroyed) {
       return;
     }
 
     record.colorRequested = true;
-    loadImage(baseUrl + record.product.image + '-c.webp', function (tex) {
-      record.colorTex = tex;
-      record.colorReady = true;
-    });
+    enqueueImage(
+      baseUrl + record.product.image + '-c.webp',
+      function (tex) {
+        record.colorTex = tex;
+        record.colorReady = true;
+      },
+      urgent !== false
+    );
   }
 
   // Prioritize downloading visible center-of-globe tiles first so the initial viewport paints immediately.
-  var loadOrder = [];
   var seenLoadIds = {};
 
   tiles
@@ -426,16 +490,9 @@ export function createSpatialArchiveEngine(canvas, items, callbacks) {
     .forEach(function (tile) {
       if (!seenLoadIds[tile.id]) {
         seenLoadIds[tile.id] = true;
-        loadOrder.push(tile.tex);
+        ensureBWTexture(tile.tex, false);
       }
     });
-
-  loadOrder.forEach(function (record) {
-    loadImage(baseUrl + record.product.image + '-480.webp', function (tex) {
-      record.bwTex = tex;
-      record.bwReady = true;
-    });
-  });
 
   function getCameraParams() {
     var aspect = state.width / Math.max(1, state.height);
@@ -665,6 +722,14 @@ export function createSpatialArchiveEngine(canvas, items, callbacks) {
       var entry = drawList[j];
       var t = entry.tile;
 
+      if (!t.tex.bwRequested) {
+        ensureBWTexture(t.tex, true);
+      }
+
+      if (state.colourAllTarget > 0.5 && !t.tex.colorRequested) {
+        ensureColorTexture(t.tex, true);
+      }
+
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, t.tex.bwTex);
       gl.activeTexture(gl.TEXTURE1);
@@ -868,6 +933,7 @@ export function createSpatialArchiveEngine(canvas, items, callbacks) {
     },
     destroy: function () {
       state.destroyed = true;
+      loadQueue.length = 0;
 
       if (state.raf) {
         cancelAnimationFrame(state.raf);
@@ -930,9 +996,24 @@ export function createSpatialArchiveEngine(canvas, items, callbacks) {
       state.colourAllTarget = enabled ? 1 : 0;
 
       if (enabled) {
-        Object.keys(textureMap).forEach(function (key) {
-          ensureColorTexture(textureMap[key]);
-        });
+        tiles
+          .slice()
+          .sort(function (a, b) {
+            var da = Math.hypot(
+              wrapMod(a.lon - state.camLon, WORLD_LON),
+              wrapMod(a.lat - state.camLat, WORLD_LAT)
+            );
+            var db = Math.hypot(
+              wrapMod(b.lon - state.camLon, WORLD_LON),
+              wrapMod(b.lat - state.camLat, WORLD_LAT)
+            );
+
+            return da - db;
+          })
+          .slice(0, 24)
+          .forEach(function (tile) {
+            ensureColorTexture(tile.tex, false);
+          });
       }
 
       wake();
