@@ -19,6 +19,9 @@ export default {
     };
   },
   computed: {
+    totalLooks: function () {
+      return lookbookSpreads.length;
+    },
     visibleSpreads: function () {
       if (!this.activeCapsule) {
         return lookbookSpreads;
@@ -64,7 +67,7 @@ export default {
           <p class="lookbook-kicker">AW26 · Shoppable Editorial Study</p>
           <h1 class="page-title">The Lookbook</h1>
           <p class="lookbook-intro">
-            Six architectural silhouettes captured in overcast monochrome and daylight. Drag the vertical blade on any plate to peel silver-gelatin grey into colour, inspect numbered garments, or add a full look to your bag.
+            Eight architectural silhouettes captured in overcast monochrome and daylight. Drag the vertical blade on any plate to peel silver-gelatin grey into colour, inspect numbered garments, or add a full look to your bag.
           </p>
         </div>
 
@@ -76,7 +79,7 @@ export default {
       </header>
 
       <div class="lookbook-toolbar">
-        <div class="lookbook-filters" role="group" aria-label="Filter lookbook by capsule">
+        <div class="lookbook-filters" role="group" aria-label="Filter lookbook by collection">
           <button
             type="button"
             class="lookbook-pill"
@@ -84,7 +87,7 @@ export default {
             :aria-pressed="String(activeCapsule === '')"
             @click="selectCapsule('')"
           >
-            All Looks (6)
+            All Looks ({{ totalLooks }})
           </button>
           <button
             v-for="capsule in capsules"

@@ -1,10 +1,14 @@
 # Photographs
 
-Every photograph is served from `public/img/`. The site makes no request to another host.
+Every photograph is served locally from `public/img/` as AVIF with WebP fallback so the storefront makes zero third-party image requests.
 
-All of them come from Unsplash, inherited from the original design, and are used under the [Unsplash License](https://unsplash.com/license). They illustrate the demo catalogue. They do not show real Style Ease products.
+The archive pairs the original 20 Unsplash photographs inherited from the initial design (`p1`–`p20`, plus the three-figure opening campaign `hero-a`, `hero-b`, `hero-c`) with 76 matching monochrome-graded studio editorial plates (`p21`–`p103`, plus collection banners `cap-*`) to form the complete 96-style catalogue. All photographs are illustrative demonstration imagery and do not represent physical merchandise for sale.
 
-`scripts/prepare-images.py` turns the source photographs into matching black-and-white versions at 480 and 960 pixels, plus one colour version (`-c`) for hovering and "See it in colour". Each is saved as AVIF with a WebP fallback. `scripts/prepare-layers.py` cuts the campaign photograph into `hero-a`, `hero-b` and `hero-c`, its three figures, each with a colour version. It needs two files: the whole photograph (`assets/images/campaign-1600.webp` on the `overhaul/black-label-go` branch) and a rough cut-out of the figures. Hair is cut strand by strand, by measuring how much of the white wall each pixel hides and then removing the wall's light from it.
+Each product photograph is prepared at 480 px and 960 px in high-contrast monochrome silver-gelatin grade alongside a matched daylight colour plate (`-c`) downloaded lazily on pointer hover, colour peel, or colour toggle. `scripts/prepare-layers.py` prepares the layered opening campaign cutouts (`hero-a`, `hero-b`, `hero-c`).
+
+## Original Unsplash Sources (`hero-*` & `p1`–`p20`)
+
+Used under the [Unsplash License](https://unsplash.com/license):
 
 | File     | Style                                            | Source                                                       |
 | -------- | ------------------------------------------------ | ------------------------------------------------------------ |
@@ -18,7 +22,7 @@ All of them come from Unsplash, inherited from the original design, and are used
 | `p7`     | Vertex Blazer                                    | https://images.unsplash.com/photo-1607033948035-8bc42d817252 |
 | `p8`     | Axis Dress Shirt                                 | https://images.unsplash.com/photo-1604695573706-53170668f6a6 |
 | `p9`     | Polygon Backpack                                 | https://images.unsplash.com/photo-1606585924795-60ed8d435741 |
-| `p10`    | Facet Sunglasses                                 | https://images.unsplash.com/photo-1584036553516-bf83210aa16c |
+| `p10`    | Facet Sunglasses                                 | https://images.unsplash.com/photo-1584036553516-bf83410aa16c |
 | `p11`    | Linear Scarf                                     | https://images.unsplash.com/photo-1607198463850-1b682798e6ea |
 | `p12`    | Prism Watch                                      | https://images.unsplash.com/photo-1546868871-7041f2a55e12    |
 | `p13`    | Vector Leather Belt                              | https://images.unsplash.com/photo-1631160246898-58192f971b5f |

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/lorenzodarioben-lgtm/style-ease/actions/workflows/ci.yml/badge.svg)](https://github.com/lorenzodarioben-lgtm/style-ease/actions/workflows/ci.yml)
 
-A black-and-white fashion storefront with an angular edge, built with Vue, Vue Router, and Vite.
+An architectural black-and-white fashion flagship storefront built with Vue 3, Vue Router, Vite, and custom zero-dependency WebGL2 shaders.
 
 ## Live Demo
 
@@ -18,95 +18,82 @@ Deployed automatically from `main` with GitHub Actions and GitHub Pages.
 
 ## Overview
 
-Style Ease is a single-page fashion storefront that demonstrates a complete browsing-to-checkout flow on the front end. It started as a static design and was rebuilt into a modular Vue and Vite application with automated quality checks, tests, and continuous deployment.
+Style Ease is a single-page architectural fashion storefront pairing a 96-piece monochrome catalogue with bespoke WebGL2 visual engines, an interactive outfit composer, textile & editorial studies, and a complete simulated browsing-to-checkout workflow.
 
-The storefront behaviour is **simulated**: the catalogue is bundled static data and the checkout flow does not process real payments. There is no backend, database, authentication, or real inventory. The focus of the project is front-end architecture, component structure, accessibility, responsive design, and a professional delivery pipeline.
+All storefront commerce behaviour is **simulated**: the catalogue is bundled static data and checkout does not process real payments. There is no backend, database, authentication, or live inventory. The project focuses on front-end craft, custom GPU shaders with zero heavy 3D libraries, component architecture, typography, accessibility, responsive layout, and an automated verification pipeline.
 
 ## Key Features
 
-- Product catalogue of 20 items rendered from local data
-- Attribute-aware search across names, descriptions, categories, materials, colours, and sizes; URL-backed filters, sorting, pagination, and an in-stock-only filter can be bookmarked and restored
-- Product-detail pages with size and colour selection, static demo stock, add-to-bag, variant-aware wishlist selections, and comparison controls
-- Cart lines that preserve selected variants, link back to product details, expose their shared demo-stock capacity, merge matching quantities, enforce static stock limits, and can be saved for later without losing the cart line when saving fails
-- Persisted cart, wishlist, comparison, recently viewed, and demo-receipt state with defensive browser-storage validation and cross-tab synchronization; delivery details are never persisted
-- Dedicated accessible wishlist and side-by-side comparison workspaces, including a labelled menu count for selected comparison styles
-- Home-page recently viewed and explicitly curated featured-style sections that reuse the responsive product cards
-- Black-and-white photography that returns to its real colours under a pointer (or in the middle of a phone's screen), at one size across the shop
-- A layered home page opening whose three figures come into colour one by one, a curved row of featured styles to drag or swipe, and a category index with a photograph that trails the pointer
-- Care advice that follows each product's material, and a plain statement that nothing is charged or shipped
-- A layered opening scene with a gentle sense of depth
-- Small, consistent touches: a heart that fills and beats once, stars that fill in order, a tick drawn on Add to Bag, and lists that glide when filtered
-- Save to wishlist and quick add from every card in the shop
-- Soft page cross-fades, with product photographs that travel between pages (View Transitions, with a plain fallback)
-- Native-radio star-rating review form with browser-local, non-verified review summaries and newest/highest-rating ordering
-- Two-step checkout with inline validation, accessible error announcements, a delivery-details review, and an explicit demo-order confirmation
-- Browser-local demo order history and expandable, print-friendly demo receipts; delivery details are kept only for the current session
-- Locally served AVIF and WebP photographs with lazy loading, `srcset`, intrinsic sizing, and a visual fallback
-- Route-level lazy loading with a retry UI and a one-time session-guarded recovery reload for failed route chunks
-- Dedicated Page Not Found recovery route, while invalid product IDs retain their product-specific recovery screen
-- Toast feedback when an item is added to the bag
-- Mobile navigation menu and a route-aware header
+- **96-Style Architectural Catalogue** across 8 categories (12 styles each) and 4 curated collections — _Tailoring_, _Essentials_, _Utility_, and _Objects_ (24 styles each) — spanning 8 exact paginated shelves of 12, paired with locally served AVIF and WebP dual-grade photography (silver monochrome + colour plates)
+- **Layered Parallax Hero & Scroll-Parting Doors**: Three multi-plane parallax cutout walkers layered between monumental Swiss Monolith display typography that parts outward cleanly on scroll
+- **Liquid-Cloth Campaign Plates**: Lazy desktop-hover WebGL2 optical dispersion and ripple shader bringing collection plates smoothly from monochrome silver gelatin to full daylight colour
+- **96-Slot 3D Spatial Archive Globe (`/archive` & embedded on Home)**: Zero-dependency WebGL2 spherical catalogue (`12 × 8` unique garment plates) with oil-damped drag physics, center-first throttled texture streaming, colour reveal, and direct click-through to every piece
+- **Materials Lab (`/materials`)**: Six architectural textile dossiers (_Architectural Wool, Merino & Cashmere Knits, Japanese Selvedge Denim, Italian Calfskin & Hardware, Technical Ripstop & Waxed Canvas, Compact Poplin/Twill/Heavy Jersey_) with mill provenance, weight specs, longevity care protocols, monochrome-to-colour editorial plates, and matching archive styles
+- **Interactive Style Studio (`/studio`)**: Full 5-slot outfit composer (Outerwear, Top, Bottom, Footwear, Bag/Accessory) featuring a live dual-layer Colour-Peel Blade, Editorial and freeform Arrange modes, 6 curated house looks, smart shuffle, saved outfits in Wishlist, and shareable URL encoding
+- **Interactive Lookbook (`/lookbook` & embedded on Home)** and **The Cut Journal (`/journal` & `/journal/:slug`)**: Drag-to-peel monochrome-to-colour spreads, 4 architectural visual essays with scroll-synced reading hairline, shoppable garment strips, and direct Studio handoff
+- **Product Detail Inspection Suite**: Variant-aware size & colour selection, weighted `2.5×` Optical Loupe, opaque full-screen Studio Inspection Lightbox, interactive Fit & Measurement Guide, material-matched care protocol linking to Materials Lab, and local reviews with optional fit-feedback summary (_Runs small · True to size · Runs large_)
+- **Commerce & Discovery Utilities**: Attribute-aware search and Quick Find command palette (`Ctrl+K` / `⌘K`), URL-backed filters/sorting/pagination, shareable Compare (`/#/compare?items=...`) and Wishlist (`/#/wishlist?items=...`) workspaces, variant-aware Bag with demo stock enforcement and Save for Later, two-step validated Checkout with print-friendly Demo Receipts, View Transitions, and opt-in stereo Web Audio micro-acoustics
+- **Editorial Micro-Craft**: Quiet contextual precision cursor labels (`DRAG`, `PEEL`, `EXPLORE`, `READ`, `ZOOM`) over desktop tactile zones, subtle scroll parallax across `/collections` campaign plates, View Transitions, and print-ready black-on-white `@media print` sheets for Lookbook and Journal
+- **Self-Hosted Editorial Typography**: Zero third-party font or CDN requests — self-hosted `Archivo` (Swiss Monolith display), `Syne` (Avant-Garde editorial accents), and `Plus Jakarta Sans` (body & technical metadata)
 
 ## Accessibility and Responsive Behaviour
 
-Accessibility work that is implemented in the source includes:
+Accessibility practices implemented across the application include:
 
-- A skip link to the main content and a focusable main landmark
-- Visible keyboard focus styles
-- Route-specific document titles and focus moved to the main region on navigation
-- Semantic buttons, forms, fieldsets, and labelled controls
-- `aria-expanded`, `aria-controls`, `aria-pressed`, and `aria-current` on interactive elements
-- Polite live-region messages for cart, review, checkout validation, and empty states
-- Keyboard-operable quantity, comparison, filter, checkout, and search-suggestion controls
-- Predictable focus movement for opened filter panels and closed Quick Shop and size-guide dialogs
-- Native keyboard-operable review radio controls, labelled comparison navigation state, and print-safe receipt actions
+- Skip link to main content, focusable `<main>` landmark, route-specific document titles, and focus management on navigation
+- Visible keyboard focus rings, semantic buttons/forms/fieldsets/radios, and `aria-expanded`, `aria-controls`, `aria-pressed`, and `aria-current` state exposure
+- Polite live-region announcements for cart updates, reviews, checkout validation, and empty states
+- Predictable focus restoration for filter drawers, Quick Shop, Quick Find, Size Guide, and Lightbox dialogs
+- Full `prefers-reduced-motion` support across all WebGL2 shaders, CSS scroll timelines, optical peel transitions, and audio synthesis
+- Automated `axe-core` checks and zero horizontal overflow verification from `320px` to `1920px` across all 18 routes
 
-The layout is responsive and was checked across mobile, tablet, and desktop widths (approximately 320–1920px) without horizontal overflow. These are deliberate accessibility improvements rather than a claim of full WCAG conformance, and they have not been validated with assistive-technology screen-reader testing.
+These are deliberate accessibility engineering measures rather than a claim of full WCAG certification with assistive screen-reader testing.
 
 ## Technology Stack
 
-- **Vue** – component-based UI (Options API with string templates, compiled during the build)
-- **Vue Router** – client-side routing with hash history
-- **Vite** – development server and production build
-- **Vitest** + **happy-dom** – unit and component testing
-- **ESLint** – linting (flat config with the Vue plugin)
-- **Prettier** – code formatting
-- **GitHub Actions** – continuous integration and deployment
-- **GitHub Pages** – hosting for the production build
+- **Vue 3** — Options API components with build-time template compilation (`scripts/compile-templates.js`)
+- **Vue Router 4** — Client-side hash history routing across 17 lazy-loaded routes
+- **Vite 8** — Development server, asset bundling, and production build
+- **Custom WebGL2 & Web Audio** — Zero-dependency GPU shaders (`cloth-plate.js`, `spatial-engine.js`) and procedural stereo sound synthesis (`sound.js`)
+- **Vitest** + **Vue Test Utils** + **happy-dom** — Unit and component testing
+- **Playwright** + **@axe-core/playwright** — Production-build end-to-end, accessibility, budget, and overflow testing
+- **ESLint** & **Prettier** — Linting and formatting
+- **GitHub Actions** & **GitHub Pages** — Continuous integration and deployment
 
 ## Project Structure
 
 ```
 .
-├── index.html               # Vite HTML entry point
+├── index.html               # Vite HTML entry point & critical font preloads
 ├── vite.config.js           # Vite + Vitest config and production base path
 ├── eslint.config.js         # ESLint flat config
 ├── .github/workflows/       # CI and GitHub Pages deployment workflows
 ├── docs/                    # Architecture, photograph sources, README screenshots
-├── public/img/              # Prepared photographs (AVIF and WebP)
-├── scripts/                 # Template compiling, bundle budgets, photograph preparation
+├── e2e/                     # Production-build Playwright E2E + axe-core suite
+├── public/img/              # Locally served monochrome & colour plates (AVIF + WebP)
+├── scripts/                 # Template compiler, bundle budget gate, image preparation
 └── src/
-    ├── main.js              # App bootstrap (creates and mounts the app)
-    ├── style.css            # Imports the CSS sections in cascade order
-    ├── css/                 # Stylesheet sections
+    ├── main.js              # App bootstrap and self-hosted font imports
+    ├── style.css            # Base shell CSS cascade (strictly budgeted < 7 KiB gzip)
+    ├── css/                 # Route- and feature-scoped stylesheets
     └── js/
-        ├── app.js           # Root component and shared cart/wishlist state
-        ├── router.js        # Route definitions, titles, focus, and scroll position
-        ├── motion.js        # Pointer following for the opening scene
-        ├── page-transition.js # Page changes and travelling photographs
-        ├── components/      # Reusable components (header, toast)
-        ├── pages/           # Route-level pages
-        ├── data/            # Catalogue and site content
-        └── utils/           # Shared helpers (filtering, totals, storage)
+        ├── app.js           # Root component, overlays, and shared storefront state
+        ├── router.js        # 17 lazy routes, titles, focus, and scroll restoration
+        ├── motion.js        # Parallax motion and reduced-motion utilities
+        ├── page-transition.js # View Transitions and travelling product plates
+        ├── components/      # Header, Footer, Cards, Quick Find, ClothPlate, Globe
+        ├── pages/           # Home, Shop, PDP, Collections, Lookbook, Studio, Archive, Materials, Journal, Bag, Checkout
+        ├── data/            # 96-style catalogue, collections, lookbook, studio looks, materials, journal essays
+        ├── store/           # Defensive localStorage persistence and cross-tab sync
+        ├── utils/           # Search, filtering, fit summaries, share URLs, Web Audio
+        └── webgl/           # Zero-dependency WebGL2 engines (cloth plates, 96-slot globe)
 ```
 
 ## Automated Testing and Quality Checks
 
-The unit suite has **192 tests across 25 test files**, including mounted Vue component interactions through Vue Test Utils. It covers attribute search, URL state, availability filtering, defensive browser storage and cross-tab updates, variants and save-for-later, comparisons, review migration/summaries/order, receipt printing, router recovery, checkout, and image delivery. **Ten Playwright scenarios** exercise the production build's purchase flow, direct URL state, accessible primary and not-found routes, keyboard shopping controls, scroll position, page weight, and overflow from 320 to 1920 pixels.
+The unit suite runs **217 tests across 33 test files** using Vitest and Vue Test Utils, covering catalog integrity, attribute search, URL state, defensive storage, variants, Saved Looks, Materials Lab & Journal data integrity, review fit feedback, router recovery, checkout, and image delivery. **13 Playwright E2E scenarios** verify the production build end to end: full purchase flow, URL state, Style Studio & Saved Looks, Materials Lab, The Cut Journal, shareable Compare/Wishlist links, keyboard controls, `axe-core` accessibility across all 18 routes, initial page weight, and `320px–1920px` overflow checks.
 
-The tests focus on logic and component behaviour. They do not claim full coverage, and they do not cover visual rendering, real payments, or backend behaviour. Browser smoke testing is still useful after layout-sensitive changes.
-
-`npm run validate` runs formatting, lint, unit tests, a production build, and the initial JavaScript/CSS gzip budgets. CI then runs the Playwright production-build suite separately.
+`npm run validate` executes formatting check, ESLint, all unit tests, production build, and initial JavaScript (`< 85 KiB` gzip) and CSS (`< 7 KiB` gzip) bundle budgets.
 
 ## Local Development
 
@@ -146,27 +133,19 @@ npm run preview
 
 Pushes to `main` trigger two GitHub Actions workflows:
 
-- **CI** (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main`, installing with `npm ci`, running `npm run validate`, and checking the production build with Playwright.
-- **Deploy** (`.github/workflows/deploy.yml`) runs on pushes to `main`, validates and builds the app, and publishes the generated output with the official GitHub Pages actions. Pull-request branches are never deployed.
+- **CI** (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main`, running `npm run validate` and verifying the production build with Playwright.
+- **Deploy** (`.github/workflows/deploy.yml`) validates, builds, and publishes `dist/` to GitHub Pages.
 
-The production build is served from the `/style-ease/` subpath, configured for production mode only in `vite.config.js`; local development and tests run at the root path. The build output is written to `dist/`, which is generated and not committed to the repository.
+The production build targets `/style-ease/` with hash-based URLs (`…/style-ease/#/products`) so direct links and reloads work seamlessly on GitHub Pages without server-side rewrites.
 
-The application uses hash-based URLs (for example `…/style-ease/#/products`). This is a deliberate choice for GitHub Pages project sites: because Pages has no server-side single-page-app fallback, hash routing keeps direct links and page refreshes working without a custom 404 redirect.
-
-For implementation details and the browser-data boundaries, see [Architecture](docs/ARCHITECTURE.md).
+For implementation details and browser-data boundaries, see [Architecture](docs/ARCHITECTURE.md).
 
 ## Current Limitations
 
-These reflect the intended scope of a front-end demonstration:
-
-- Front-end only — no backend, database, or server-side persistence
-- No authentication or user accounts
-- No real payment processing; checkout is simulated and ends at an order-confirmation view
-- Catalogue stock is fixed demonstration data; there is no real inventory synchronization
-- Cart, wishlist, comparisons, recently viewed products, and receipts persist only in the current browser and are not customer accounts; delivery details are not persisted
-- Product reviews persist only in the current browser via `localStorage`
-- Product photographs are illustrative and come from Unsplash (see [Photographs](docs/PHOTOGRAPHS.md)); they and the Inter font are bundled with the application
-- URLs are hash-based for GitHub Pages compatibility
+- Front-end only — no backend, database, authentication, or real payment processing
+- Stock levels, order receipts, wishlist, saved looks, comparisons, and product reviews persist only locally in the browser
+- Photography pairs original curated Unsplash images ([Photographs](docs/PHOTOGRAPHS.md)) with monochrome-graded architectural studio imagery bundled locally
+- URLs use hash routing for GitHub Pages compatibility
 
 ## Licence
 

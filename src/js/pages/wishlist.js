@@ -6,7 +6,8 @@ import {
   formatPrice,
   getCartItemVariantKey,
   getDefaultSize,
-  getProductStock
+  getProductStock,
+  parseProductId
 } from '../utils/catalog-utils.js';
 import { buildStudioRoute, extractLookPalette } from '../utils/studio.js';
 import { playConfirm, playTick } from '../utils/sound.js';
@@ -53,8 +54,41 @@ export default {
     }
   },
   computed: {
+    sharedWishlistItems: function () {
+      var raw =
+        this.$route && this.$route.query && typeof this.$route.query.items === 'string'
+          ? this.$route.query.items
+          : '';
+
+      if (!raw) {
+        return [];
+      }
+
+      var seen = {};
+
+      return raw
+        .split(',')
+        .map(function (chunk) {
+          var id = parseProductId(chunk.trim());
+
+          if (!id || seen[id]) {
+            return null;
+          }
+
+          seen[id] = true;
+          return findProductById(id) || null;
+        })
+        .filter(Boolean)
+        .slice(0, 12);
+    },
+    displayedWishlist: function () {
+      return this.sharedWishlistItems.length ? this.sharedWishlistItems : this.wishlist;
+    },
+    isViewingSharedStyles: function () {
+      return this.sharedWishlistItems.length > 0;
+    },
     availableCount: function () {
-      return this.wishlist.filter(function (product) {
+      return this.displayedWishlist.filter(function (product) {
         return product && product.stock > 0;
       }).length;
     },
@@ -96,7 +130,7 @@ export default {
         .filter(Boolean);
     },
     savedTotal: function () {
-      return this.wishlist.reduce(function (sum, product) {
+      return this.displayedWishlist.reduce(function (sum, product) {
         return sum + (Number(product && product.price) || 0);
       }, 0);
     }
@@ -128,7 +162,11 @@ export default {
 
       playTick(1.1);
 
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.clipboard &&
+        navigator.clipboard.writeText
+      ) {
         navigator.clipboard
           .writeText(url)
           .then(
@@ -143,6 +181,53 @@ export default {
           );
       } else {
         this.shareNotice = 'Open “' + look.title + '” in Style Studio to share its link.';
+      }
+    },
+    copyWishlistLink: function () {
+      var ids = [];
+      var seen = {};
+
+      this.displayedWishlist.forEach(function (item) {
+        if (item && item.id && !seen[item.id]) {
+          seen[item.id] = true;
+          ids.push(item.id);
+        }
+      });
+
+      if (!ids.length) {
+        return;
+      }
+
+      var route = { path: '/wishlist', query: { items: ids.join(',') } };
+      var resolved = this.$router
+        ? this.$router.resolve(route)
+        : { href: '#/wishlist?items=' + ids.join(',') };
+      var url =
+        typeof window !== 'undefined'
+          ? new URL(resolved.href, window.location.href).href
+          : resolved.href;
+
+      playTick(1.1);
+
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.clipboard &&
+        navigator.clipboard.writeText
+      ) {
+        navigator.clipboard
+          .writeText(url)
+          .then(
+            function () {
+              this.shareNotice = 'Shareable wishlist link copied to clipboard.';
+            }.bind(this)
+          )
+          .catch(
+            function () {
+              this.shareNotice = 'Copy the wishlist URL from your address bar.';
+            }.bind(this)
+          );
+      } else {
+        this.shareNotice = 'Copy the wishlist URL from your address bar.';
       }
     },
     formatPrice: function (price) {
@@ -204,23 +289,29 @@ export default {
       </div>
 
       <template v-if="activeTab === 'styles'">
-        <section v-if="wishlist.length" aria-labelledby="wishlist-title">
+        <p class="share-status wishlist-share-status" role="status" aria-live="polite">{{ shareNotice }}</p>
+        <section v-if="displayedWishlist.length" aria-labelledby="wishlist-title">
           <div class="wishlist-toolbar">
             <p id="wishlist-title" class="wishlist-intro">
-              {{ wishlist.length }} saved style{{ wishlist.length === 1 ? '' : 's' }} · {{ formatPrice(savedTotal) }}
+              {{ isViewingSharedStyles ? 'Shared selection · ' : '' }}{{ displayedWishlist.length }} saved style{{ displayedWishlist.length === 1 ? '' : 's' }} · {{ formatPrice(savedTotal) }}
             </p>
-            <button
-              v-if="availableCount > 1"
-              type="button"
-              class="button button-outline"
-              @click="moveAllToBag"
-            >
-              Move all available to bag ({{ availableCount }})
-            </button>
+            <div class="action-buttons">
+              <button
+                v-if="!isViewingSharedStyles && availableCount > 1"
+                type="button"
+                class="button button-outline"
+                @click="moveAllToBag"
+              >
+                Move all available to bag ({{ availableCount }})
+              </button>
+              <button type="button" class="text-button" @click="copyWishlistLink">
+                Copy wishlist link
+              </button>
+            </div>
           </div>
 
           <transition-group tag="div" name="shuffle" class="product-grid">
-            <article v-for="product in wishlist" :key="wishlistItemKey(product)" class="product-item wishlist-card" data-card>
+            <article v-for="product in displayedWishlist" :key="wishlistItemKey(product)" class="product-item wishlist-card" data-card>
               <router-link :to="'/product/' + product.id" :aria-label="'View ' + product.name">
                 <product-image :src="product.image" alt="" :data-photo="product.id" sizes="(max-width: 768px) 50vw, 25vw"></product-image>
               </router-link>
@@ -232,7 +323,7 @@ export default {
                   <button type="button" class="button" :disabled="product.stock === 0" :aria-label="(product.stock === 0 ? 'Unavailable: ' : 'Move to bag: ') + product.name + (variantLabel(product) ? ', ' + variantLabel(product) : '')" @click="moveToBag(product)">
                     {{ product.stock === 0 ? 'Unavailable' : 'Move to bag' }}
                   </button>
-                  <button type="button" class="text-button remove-item" :aria-label="'Remove ' + product.name + (variantLabel(product) ? ', ' + variantLabel(product) : '') + ' from wishlist'" @click="removeFromWishlist(product)">
+                  <button v-if="!isViewingSharedStyles" type="button" class="text-button remove-item" :aria-label="'Remove ' + product.name + (variantLabel(product) ? ', ' + variantLabel(product) : '') + ' from wishlist'" @click="removeFromWishlist(product)">
                     Remove
                   </button>
                 </div>

@@ -303,21 +303,31 @@ export default {
                 </router-link>
               </li>
               <li :style="{ '--i': 6 }">
+                <router-link to="/materials" :aria-current="isCurrentRoute('/materials') ? 'page' : null" @click="closeMenu">
+                  Materials
+                </router-link>
+              </li>
+              <li :style="{ '--i': 7 }">
+                <router-link to="/journal" :aria-current="$route.path.indexOf('/journal') === 0 ? 'page' : null" @click="closeMenu">
+                  Journal
+                </router-link>
+              </li>
+              <li :style="{ '--i': 8 }">
                 <router-link to="/wishlist" :aria-current="isCurrentRoute('/wishlist') ? 'page' : null" @click="closeMenu">
                   Wishlist <span v-if="wishlistCount" class="menu-count">{{ wishlistCount }}</span>
                 </router-link>
               </li>
-              <li :style="{ '--i': 7 }">
+              <li :style="{ '--i': 9 }">
                 <router-link to="/compare" :aria-current="isCurrentRoute('/compare') ? 'page' : null" :aria-label="comparisonLinkLabel" @click="closeMenu">
                   Compare <span v-if="comparisonCount" class="menu-count" aria-hidden="true" :data-count="comparisonCount"></span>
                 </router-link>
               </li>
-              <li :style="{ '--i': 8 }">
+              <li :style="{ '--i': 10 }">
                 <router-link to="/orders" :aria-current="isCurrentRoute('/orders') ? 'page' : null" @click="closeMenu">
                   Receipts
                 </router-link>
               </li>
-              <li :style="{ '--i': 9 }">
+              <li :style="{ '--i': 11 }">
                 <router-link to="/cart" :aria-current="isCurrentRoute('/cart') ? 'page' : null" @click="closeMenu">
                   Bag
                 </router-link>

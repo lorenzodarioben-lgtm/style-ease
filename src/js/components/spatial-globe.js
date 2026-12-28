@@ -2,7 +2,7 @@ import '../../css/archive.css';
 import { products } from '../data/catalog.js';
 import { collections } from '../data/collections.js';
 import { cloneProduct, formatPrice } from '../utils/catalog-utils.js';
-import { playPeel, playTick } from '../utils/sound.js';
+import { playPeel, playTick, setAmbientResonance } from '../utils/sound.js';
 import { prefersReducedMotion } from '../motion.js';
 import { createSpatialArchiveEngine } from '../webgl/spatial-engine.js';
 import ProductImage from './product-image.js';
@@ -120,9 +120,15 @@ export default {
     }
 
     this.isVisible = true;
+    if (!this.embedded) {
+      setAmbientResonance(true);
+    }
     this.initEngine();
   },
   beforeUnmount: function () {
+    if (!this.embedded) {
+      setAmbientResonance(false);
+    }
     if (this.observer) {
       this.observer.disconnect();
       this.observer = null;
@@ -280,6 +286,7 @@ export default {
         <canvas
           ref="canvas"
           class="archive-canvas"
+          data-cursor="Drag"
           tabindex="0"
           aria-label="Interactive archive gallery. Drag or use arrow keys to browse pieces, hover to reveal colour, or switch to Grid view."
           @keydown="handleCanvasKeydown"

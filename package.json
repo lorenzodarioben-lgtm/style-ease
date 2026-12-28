@@ -1,8 +1,8 @@
 {
   "name": "style-ease",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "A responsive front-end fashion storefront built with Vue, Vue Router, and Vite.",
+  "description": "An architectural monochrome fashion flagship storefront built with Vue 3, Vue Router, Vite, and custom WebGL2 shaders.",
   "type": "module",
   "homepage": "https://lorenzodarioben-lgtm.github.io/style-ease/",
   "repository": {
@@ -16,9 +16,14 @@
   "license": "MIT",
   "keywords": [
     "vue",
+    "vue3",
     "vite",
     "vue-router",
+    "webgl2",
+    "fashion",
+    "editorial",
     "vitest",
+    "playwright",
     "eslint",
     "prettier",
     "github-actions",
@@ -53,7 +58,6 @@
     "@axe-core/playwright": "^4.12.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.62.1",
-    "@vitejs/plugin-vue": "^6.0.8",
     "@vue/test-utils": "^2.4.11",
     "eslint": "^10.8.0",
     "eslint-plugin-vue": "^10.10.0",

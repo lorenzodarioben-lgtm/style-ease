@@ -31,14 +31,22 @@ export default {
   },
   data: function () {
     return {
-      isDragging: false
+      isDragging: false,
+      lastScrollLeft: 0,
+      lastScrollTime: 0,
+      skew: 0,
+      skewFrame: 0
     };
   },
   mounted: function () {
     this.centreCard(Math.min(2, this.products.length - 1), 'instant');
+    if (this.$refs.track) {
+      this.lastScrollLeft = this.$refs.track.scrollLeft;
+    }
   },
   beforeUnmount: function () {
     cancelAnimationFrame(this.glideFrame);
+    cancelAnimationFrame(this.skewFrame);
     this.letGo();
   },
   methods: {
@@ -146,6 +154,46 @@ export default {
 
       this.glideFrame = requestAnimationFrame(step);
     },
+    applySkew: function (value) {
+      var track = this.$refs.track;
+
+      if (track) {
+        track.style.setProperty('--runway-skew', value.toFixed(2) + 'deg');
+      }
+    },
+    onTrackScroll: function () {
+      if (prefersReducedMotion() || !this.$refs.track) {
+        return;
+      }
+
+      var now = performance.now();
+      var left = this.$refs.track.scrollLeft;
+      var dt = Math.max(8, now - (this.lastScrollTime || now - 16));
+      var velocity = (left - this.lastScrollLeft) / dt;
+
+      this.lastScrollLeft = left;
+      this.lastScrollTime = now;
+      this.skew = Math.max(-0.7, Math.min(0.7, this.skew * 0.78 - velocity * 0.22));
+      this.applySkew(this.skew);
+
+      if (!this.skewFrame) {
+        var settle = function () {
+          this.skew *= 0.88;
+
+          if (Math.abs(this.skew) < 0.02) {
+            this.skew = 0;
+            this.applySkew(0);
+            this.skewFrame = 0;
+            return;
+          }
+
+          this.applySkew(this.skew);
+          this.skewFrame = requestAnimationFrame(settle);
+        }.bind(this);
+
+        this.skewFrame = requestAnimationFrame(settle);
+      }
+    },
     stopClickAfterDrag: function (event) {
       if (this.hold && this.hold.moved > CLICK_SLOP_PX) {
         event.preventDefault();
@@ -169,7 +217,9 @@ export default {
         class="runway-track"
         :class="{ 'is-dragging': isDragging }"
         data-scroller
+        data-cursor="Drag"
         @pointerdown="grab"
+        @scroll.passive="onTrackScroll"
         @dragstart.prevent
         @click.capture="stopClickAfterDrag"
       >

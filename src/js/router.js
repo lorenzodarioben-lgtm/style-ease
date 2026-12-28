@@ -2,6 +2,7 @@ import { reactive } from 'vue';
 import { createRouter, createWebHashHistory } from 'vue-router';
 import { finishPageTransition, startPageTransition } from './page-transition.js';
 import { findCollectionBySlug } from './data/collections.js';
+import { findJournalEssay } from './data/journal.js';
 import { findProductById, parseProductId } from './utils/catalog-utils.js';
 
 const APP_TITLE = 'Style Ease';
@@ -124,6 +125,20 @@ export function getRouteTitle(route) {
     return 'Style Studio - ' + APP_TITLE;
   }
 
+  if (route.path === '/materials') {
+    return 'Materials Lab - ' + APP_TITLE;
+  }
+
+  if (route.path === '/journal') {
+    return 'The Cut Journal - ' + APP_TITLE;
+  }
+
+  if (route.path.indexOf('/journal/') === 0) {
+    var essay = findJournalEssay(route.params.slug);
+
+    return (essay ? essay.title : 'Essay Not Found') + ' - ' + APP_TITLE;
+  }
+
   if (route.path.indexOf('/collections/') === 0) {
     var collection = findCollectionBySlug(route.params.slug);
 
@@ -208,6 +223,24 @@ export const routes = [
     path: '/studio',
     component: function () {
       return import('./pages/studio.js');
+    }
+  },
+  {
+    path: '/materials',
+    component: function () {
+      return import('./pages/materials.js');
+    }
+  },
+  {
+    path: '/journal',
+    component: function () {
+      return import('./pages/journal.js');
+    }
+  },
+  {
+    path: '/journal/:slug',
+    component: function () {
+      return import('./pages/journal.js');
     }
   },
   {

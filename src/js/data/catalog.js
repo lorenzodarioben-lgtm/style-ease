@@ -395,7 +395,7 @@ const rawProducts = [
     stock: 7,
     styledWith: [39, 3, 18, 17]
   },
-  // --- BESPOKE STUDIO EDITIONS (AI-GENERATED EDITORIAL PHOTOGRAPHY) ---
+  // --- BESPOKE STUDIO EDITIONS (ARCHITECTURAL EDITORIAL ARCHIVE) ---
   {
     id: 21,
     sku: 'SE-01-021',
@@ -799,7 +799,8 @@ const rawProducts = [
     id: 49,
     sku: 'SE-04-049',
     name: 'Slab Architectural Tote',
-    description: 'Rigid vertical pebble-grain calfskin tote with recessed handles and zero hardware',
+    description:
+      'Rigid vertical pebble-grain calfskin tote with recessed handles and zero hardware',
     price: 320.0,
     details:
       'Constructed with reinforced geometric gussets in matte pebble-grain calfskin that stands upright cleanly on its own. Fits a 16-inch laptop effortlessly with a suede-bonded interior pocket.',
@@ -818,7 +819,8 @@ const rawProducts = [
     id: 50,
     sku: 'SE-04-050',
     name: 'Foldover Origami Clutch',
-    description: 'Sculpted vegetable-tanned oxblood-espresso leather clutch with crisp folded seams',
+    description:
+      'Sculpted vegetable-tanned oxblood-espresso leather clutch with crisp folded seams',
     price: 210.0,
     details:
       'Folded from a continuous architectural pattern of smooth vegetable-tanned calfskin with hidden magnetic flap closure, tonal painted edges and suede interior lining.',

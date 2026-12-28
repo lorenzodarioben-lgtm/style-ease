@@ -148,7 +148,8 @@ function readSavedLook(look) {
 
   return {
     createdAt: typeof look.createdAt === 'string' ? look.createdAt : '',
-    id: typeof look.id === 'string' && look.id.trim() ? look.id.trim() : 'LOOK-' + itemIds.join('-'),
+    id:
+      typeof look.id === 'string' && look.id.trim() ? look.id.trim() : 'LOOK-' + itemIds.join('-'),
     itemIds: itemIds.slice(0, 5),
     title: title
   };

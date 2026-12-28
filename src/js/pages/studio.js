@@ -18,7 +18,7 @@ import {
   slotsToProductList,
   STUDIO_SLOTS
 } from '../utils/studio.js';
-import { playConfirm, playPeel, playTick } from '../utils/sound.js';
+import { playConfirm, playPeel, playTick, setAmbientResonance } from '../utils/sound.js';
 
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
@@ -155,7 +155,11 @@ export default {
       }
     }
   },
+  mounted: function () {
+    setAmbientResonance(true);
+  },
   beforeUnmount: function () {
+    setAmbientResonance(false);
     this.stopInteractions();
   },
   methods: {
@@ -234,7 +238,11 @@ export default {
 
       playTick(1.15);
 
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.clipboard &&
+        navigator.clipboard.writeText
+      ) {
         navigator.clipboard
           .writeText(url)
           .then(
@@ -363,12 +371,16 @@ export default {
     },
     selectProductForSlot: function (product) {
       playTick(1.1);
-      this.slotMap = Object.assign({}, this.slotMap, (function (key, val) {
-        var patch = {};
+      this.slotMap = Object.assign(
+        {},
+        this.slotMap,
+        (function (key, val) {
+          var patch = {};
 
-        patch[key] = val;
-        return patch;
-      })(this.activeSlot, product));
+          patch[key] = val;
+          return patch;
+        })(this.activeSlot, product)
+      );
       this.sizeMap[product.id] = getDefaultSize(product);
       this.syncRoute();
     },

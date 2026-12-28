@@ -448,35 +448,122 @@
   padding-top: 0;
 }
 
-/* As the opening scrolls away its far layers leave a little later than the near ones. The browser
-   runs this away from the page's own work, and browsers without it show a still picture. */
+.home-house-band {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 var(--gutter);
+}
+
+.home-house-door {
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  padding: clamp(28px, 4vw, 52px) clamp(16px, 2.5vw, 36px) clamp(28px, 4vw, 52px) 0;
+  text-decoration: none;
+  transition: background-color 0.35s var(--ease);
+}
+
+.home-house-door:last-child {
+  border-left: 1px solid var(--line);
+  padding-left: clamp(20px, 3vw, 48px);
+  padding-right: 0;
+}
+
+.home-house-door:hover {
+  background: rgb(255 255 255 / 3%);
+}
+
+.home-house-meta {
+  color: var(--muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.home-house-door h2 {
+  font-family: var(--font-avant);
+  font-size: clamp(1.4rem, 2.6vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.home-house-door p {
+  color: var(--silver);
+  font-size: 0.9375rem;
+  max-width: 44ch;
+}
+
+@media (max-width: 768px) {
+  .home-house-band {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-house-door,
+  .home-house-door:last-child {
+    border-left: 0;
+    padding-inline: 0;
+  }
+}
+
+/* Monumental scroll-parting doors: as the hero scrolls away, ANGULAR and FASHION part outward
+   in opposite directions while the three walkers separate in layered depth. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .hero-word.is-back,
+    .hero-word.is-back {
+      animation: door-part-left linear both;
+      animation-range: exit 0% exit 100%;
+      animation-timeline: --hero;
+    }
+
+    .hero-word.is-front {
+      animation: door-part-right linear both;
+      animation-range: exit 0% exit 100%;
+      animation-timeline: --hero;
+    }
+
     .hero-figure.is-a,
-    .hero-figure.is-b {
+    .hero-figure.is-b,
+    .hero-figure.is-c {
       animation: layer-lags linear both;
       animation-range: exit 0% exit 100%;
       animation-timeline: --hero;
     }
 
-    .hero-word.is-back {
-      --lag: 14svh;
-    }
-
     .hero-figure.is-a {
-      --lag: 7svh;
+      --lag: 9svh;
+      --scale-end: 0.94;
     }
 
     .hero-figure.is-b {
-      --lag: 4svh;
+      --lag: 5svh;
+      --scale-end: 0.97;
     }
+
+    .hero-figure.is-c {
+      --lag: -2svh;
+      --scale-end: 1.04;
+    }
+  }
+}
+
+@keyframes door-part-left {
+  to {
+    opacity: 0.35;
+    transform: translate(-11vw, 13svh);
+  }
+}
+
+@keyframes door-part-right {
+  to {
+    opacity: 0.45;
+    transform: translate(11vw, -4svh);
   }
 }
 
 @keyframes layer-lags {
   to {
-    transform: translateY(var(--lag));
+    transform: translateY(var(--lag)) scale(var(--scale-end, 1));
   }
 }
 

@@ -442,3 +442,51 @@
     justify-content: flex-start;
   }
 }
+
+@media print {
+  .site-header,
+  .site-footer,
+  .lookbook-toolbar,
+  .peel-blade,
+  .peel-badge,
+  .garment-pin,
+  .look-item-controls,
+  .look-actions {
+    display: none !important;
+  }
+
+  body,
+  .lookbook-spread {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .lookbook-spread {
+    break-inside: avoid;
+    gap: 20px;
+    grid-template-columns: 1.15fr 1fr !important;
+    page-break-inside: avoid;
+  }
+
+  .peel-stage {
+    border-color: #222 !important;
+  }
+
+  .peel-colour {
+    clip-path: none !important;
+    opacity: 0 !important;
+  }
+
+  .lookbook-caption,
+  .look-item-note,
+  .look-item-price,
+  .lookbook-num,
+  .look-total-label {
+    color: #333 !important;
+  }
+
+  .lookbook-rail-head,
+  .look-item-row {
+    border-color: #ccc !important;
+  }
+}

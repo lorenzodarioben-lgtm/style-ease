@@ -96,7 +96,10 @@ function sanitizeSavedLook(look) {
       : 'Studio Look';
 
   return {
-    createdAt: typeof look.createdAt === 'string' && look.createdAt ? look.createdAt : new Date().toISOString(),
+    createdAt:
+      typeof look.createdAt === 'string' && look.createdAt
+        ? look.createdAt
+        : new Date().toISOString(),
     id:
       typeof look.id === 'string' && look.id.trim()
         ? look.id.trim()

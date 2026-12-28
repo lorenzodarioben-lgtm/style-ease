@@ -10,6 +10,7 @@ import {
   getDefaultSize
 } from '../utils/catalog-utils.js';
 import { closeDialog } from '../dialog.js';
+import ClothPlate from '../components/cloth-plate.js';
 import HeartButton from '../components/heart-button.js';
 import LookbookSpread from '../components/lookbook-spread.js';
 import ProductImage from '../components/product-image.js';
@@ -18,6 +19,7 @@ import QuickShop from '../components/quick-shop.js';
 export default {
   name: 'CollectionsPage',
   components: {
+    ClothPlate,
     HeartButton,
     LookbookSpread,
     ProductImage,
@@ -186,8 +188,12 @@ export default {
             class="collection-feature"
             data-card
           >
-            <router-link :to="'/collections/' + collection.slug" class="collection-plate">
-              <product-image
+            <router-link
+              :to="'/collections/' + collection.slug"
+              class="collection-plate"
+              data-cursor="Explore"
+            >
+              <cloth-plate
                 :src="collection.image"
                 :alt="collection.name + ' campaign photograph'"
                 :widths="[640, 1200]"
@@ -195,7 +201,7 @@ export default {
                 :height="900"
                 :loading="index < 2 ? 'eager' : 'lazy'"
                 sizes="(max-width: 900px) 100vw, 55vw"
-              ></product-image>
+              ></cloth-plate>
             </router-link>
             <div class="collection-body">
               <p class="collection-meta">{{ collection.number }} · {{ collection.count }} styles</p>

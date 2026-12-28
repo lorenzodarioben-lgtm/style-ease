@@ -35,6 +35,11 @@ describe('route titles', function () {
     );
     expect(getRouteTitle({ path: '/lookbook' })).toBe('The Lookbook - Style Ease');
     expect(getRouteTitle({ path: '/studio' })).toBe('Style Studio - Style Ease');
+    expect(getRouteTitle({ path: '/materials' })).toBe('Materials Lab - Style Ease');
+    expect(getRouteTitle({ path: '/journal' })).toBe('The Cut Journal - Style Ease');
+    expect(
+      getRouteTitle({ path: '/journal/weight-and-gravity', params: { slug: 'weight-and-gravity' } })
+    ).toBe('Weight & Gravity - Style Ease');
     expect(getRouteTitle({ path: '/archive' })).toBe('The Archive - Style Ease');
     expect(getRouteTitle({ path: '/cart' })).toBe('Shopping Bag - Style Ease');
     expect(getRouteTitle({ path: '/compare' })).toBe('Compare Styles - Style Ease');
@@ -69,7 +74,7 @@ describe('route titles', function () {
       return route.component;
     });
 
-    expect(pageRoutes).toHaveLength(14);
+    expect(pageRoutes).toHaveLength(17);
     expect(
       pageRoutes.every(function (route) {
         return typeof route.component === 'function';

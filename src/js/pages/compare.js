@@ -1,5 +1,10 @@
 import '../../css/commerce.css';
-import { formatPrice, getProductStock } from '../utils/catalog-utils.js';
+import {
+  findProductById,
+  formatPrice,
+  getProductStock,
+  parseProductId
+} from '../utils/catalog-utils.js';
 import { closeDialog } from '../dialog.js';
 import ProductImage from '../components/product-image.js';
 import QuickShop from '../components/quick-shop.js';
@@ -28,12 +33,46 @@ export default {
   data: function () {
     return {
       differencesOnly: false,
-      quickShopProduct: null
+      quickShopProduct: null,
+      shareStatus: ''
     };
   },
   computed: {
+    sharedItems: function () {
+      var raw =
+        this.$route && this.$route.query && typeof this.$route.query.items === 'string'
+          ? this.$route.query.items
+          : '';
+
+      if (!raw) {
+        return [];
+      }
+
+      var seen = {};
+
+      return raw
+        .split(',')
+        .map(function (chunk) {
+          var id = parseProductId(chunk.trim());
+
+          if (!id || seen[id]) {
+            return null;
+          }
+
+          seen[id] = true;
+          return findProductById(id) || null;
+        })
+        .filter(Boolean)
+        .slice(0, 3);
+    },
+    activeItems: function () {
+      return this.sharedItems.length ? this.sharedItems : this.comparison;
+    },
+    isViewingShared: function () {
+      return this.sharedItems.length > 0;
+    },
     specRows: function () {
-      var list = this.comparison;
+      var list = this.activeItems;
       var self = this;
       var definitions = [
         {
@@ -52,7 +91,7 @@ export default {
         },
         {
           key: 'collection',
-          label: 'Capsule',
+          label: 'Collection',
           value: function (p) {
             return p.collection || 'Core';
           }
@@ -136,6 +175,45 @@ export default {
         ? product.name + ' is unavailable in this demo.'
         : 'Add to Bag: ' + product.name;
     },
+    copyCompareLink: function () {
+      var ids = this.activeItems.map(function (item) {
+        return item.id;
+      });
+
+      if (!ids.length) {
+        return;
+      }
+
+      var route = { path: '/compare', query: { items: ids.join(',') } };
+      var resolved = this.$router
+        ? this.$router.resolve(route)
+        : { href: '#/compare?items=' + ids.join(',') };
+      var url =
+        typeof window !== 'undefined'
+          ? new URL(resolved.href, window.location.href).href
+          : resolved.href;
+
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.clipboard &&
+        navigator.clipboard.writeText
+      ) {
+        navigator.clipboard
+          .writeText(url)
+          .then(
+            function () {
+              this.shareStatus = 'Comparison link copied to your clipboard.';
+            }.bind(this)
+          )
+          .catch(
+            function () {
+              this.shareStatus = 'Copy the comparison URL from your address bar.';
+            }.bind(this)
+          );
+      } else {
+        this.shareStatus = 'Copy the comparison URL from your address bar.';
+      }
+    },
     formatPrice: function (price) {
       return formatPrice(price);
     },
@@ -150,22 +228,30 @@ export default {
     <div class="container">
       <h1 class="page-title">Compare Styles</h1>
 
-      <section v-if="comparison.length" class="comparison-workspace" aria-labelledby="comparison-title">
+      <section v-if="activeItems.length" class="comparison-workspace" aria-labelledby="comparison-title">
         <div class="comparison-toolbar">
-          <p id="comparison-title">Compare up to three saved styles side by side.</p>
-          <button
-            v-if="comparison.length > 1"
-            type="button"
-            class="text-button"
-            :aria-pressed="String(differencesOnly)"
-            @click="differencesOnly = !differencesOnly"
-          >
-            {{ differencesOnly ? 'Showing differences only' : 'Show differences only' }}
-          </button>
+          <p id="comparison-title">
+            {{ isViewingShared ? 'Viewing a shared comparison selection.' : 'Compare up to three saved styles side by side.' }}
+          </p>
+          <div class="action-buttons">
+            <button
+              v-if="activeItems.length > 1"
+              type="button"
+              class="text-button"
+              :aria-pressed="String(differencesOnly)"
+              @click="differencesOnly = !differencesOnly"
+            >
+              {{ differencesOnly ? 'Showing differences only' : 'Show differences only' }}
+            </button>
+            <button type="button" class="text-button" @click="copyCompareLink">
+              Copy comparison link
+            </button>
+          </div>
         </div>
+        <p class="share-status" role="status" aria-live="polite">{{ shareStatus }}</p>
 
         <transition-group tag="div" name="shuffle" class="comparison-products">
-          <article v-for="product in comparison" :key="product.id" class="comparison-product">
+          <article v-for="product in activeItems" :key="product.id" class="comparison-product">
             <router-link :to="'/product/' + product.id" :aria-label="'View ' + product.name + ' details'">
               <product-image :src="product.image" alt="" sizes="(max-width: 768px) 50vw, 33vw"></product-image>
             </router-link>
@@ -174,7 +260,7 @@ export default {
               <button class="button" type="button" :disabled="product.stock === 0" :aria-label="addToBagLabel(product)" @click="quickShopProduct = product">
                 {{ product.stock === 0 ? 'Unavailable' : 'Add to Bag' }}
               </button>
-              <button class="text-button remove-item" type="button" :aria-label="'Remove ' + product.name + ' from comparison'" @click="removeProduct(product)">
+              <button v-if="!isViewingShared" class="text-button remove-item" type="button" :aria-label="'Remove ' + product.name + ' from comparison'" @click="removeProduct(product)">
                 Remove
               </button>
             </div>
@@ -186,15 +272,15 @@ export default {
             <thead>
               <tr>
                 <th scope="col">Details</th>
-                <th v-for="product in comparison" :key="'name-' + product.id" scope="col">
+                <th v-for="product in activeItems" :key="'name-' + product.id" scope="col">
                   {{ product.name }}
                 </th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="row in specRows" :key="row.key" :class="{ 'is-different': comparison.length > 1 && row.differs }">
+              <tr v-for="row in specRows" :key="row.key" :class="{ 'is-different': activeItems.length > 1 && row.differs }">
                 <th scope="row">{{ row.label }}</th>
-                <td v-for="(val, idx) in row.values" :key="row.key + '-' + comparison[idx].id">{{ val }}</td>
+                <td v-for="(val, idx) in row.values" :key="row.key + '-' + activeItems[idx].id">{{ val }}</td>
               </tr>
             </tbody>
           </table>
@@ -212,7 +298,7 @@ export default {
       ></quick-shop>
       </transition>
 
-      <section v-if="!comparison.length" class="empty-state" aria-live="polite">
+      <section v-if="!activeItems.length" class="empty-state" aria-live="polite">
         <p>Choose up to three styles in the catalogue to see them side by side.</p>
         <router-link to="/products" class="button">Browse the Catalogue</router-link>
       </section>

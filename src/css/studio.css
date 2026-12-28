@@ -155,8 +155,7 @@
   background:
     radial-gradient(circle at 50% 42%, rgb(255 255 255 / 5%), transparent 68%),
     linear-gradient(to right, rgb(255 255 255 / 3.5%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 3.5%) 1px, transparent 1px),
-    #070707;
+    linear-gradient(to bottom, rgb(255 255 255 / 3.5%) 1px, transparent 1px), #070707;
   background-size:
     100% 100%,
     48px 48px,

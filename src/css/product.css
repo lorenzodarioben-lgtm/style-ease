@@ -520,6 +520,93 @@
   overflow-wrap: anywhere;
 }
 
+.review-fit-group {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 0 18px;
+}
+
+.review-fit-btn {
+  border: 1px solid var(--edge);
+  color: var(--silver);
+  font-size: 0.8125rem;
+  min-height: 42px;
+  padding: 0 10px;
+  transition:
+    background-color 0.22s,
+    border-color 0.22s,
+    color 0.22s;
+}
+
+.review-fit-btn:hover {
+  border-color: var(--white);
+  color: var(--white);
+}
+
+.review-fit-btn.selected {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--black);
+  font-weight: 600;
+}
+
+.fit-feedback-bar {
+  background: var(--ink);
+  border: 1px solid var(--line);
+  margin: 14px 0 20px;
+  padding: 14px 16px;
+}
+
+.fit-feedback-head {
+  align-items: baseline;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.fit-feedback-head span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.fit-feedback-track {
+  background: var(--line);
+  height: 2px;
+  margin: 10px 0 8px;
+  position: relative;
+}
+
+.fit-feedback-marker {
+  background: var(--white);
+  height: 10px;
+  position: absolute;
+  top: -4px;
+  transform: translateX(-50%);
+  width: 10px;
+}
+
+.fit-feedback-labels {
+  color: var(--muted);
+  display: flex;
+  font-size: 0.75rem;
+  justify-content: space-between;
+}
+
+.review-fit-tag {
+  color: var(--muted);
+  display: inline-block;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  margin-left: 10px;
+  text-transform: uppercase;
+}
+
+.care-material-link {
+  margin-bottom: 18px;
+}
+
 dialog {
   background: var(--ink);
   border: 1px solid var(--line);

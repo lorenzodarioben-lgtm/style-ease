@@ -113,6 +113,8 @@ export default {
               <li><router-link to="/lookbook">The Lookbook</router-link></li>
               <li><router-link to="/studio">Style Studio</router-link></li>
               <li><router-link to="/archive">The Archive</router-link></li>
+              <li><router-link to="/materials">Materials Lab</router-link></li>
+              <li><router-link to="/journal">The Cut Journal</router-link></li>
               <li v-for="collection in collections" :key="collection.slug">
                 <router-link :to="'/collections/' + collection.slug">{{ collection.number }} · {{ collection.name }}</router-link>
               </li>

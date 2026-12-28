@@ -482,8 +482,14 @@ export function createSpatialArchiveEngine(canvas, items, callbacks) {
   tiles
     .slice()
     .sort(function (a, b) {
-      var da = Math.hypot(wrapMod(a.lon - startLon, WORLD_LON), wrapMod(a.lat - startLat, WORLD_LAT));
-      var db = Math.hypot(wrapMod(b.lon - startLon, WORLD_LON), wrapMod(b.lat - startLat, WORLD_LAT));
+      var da = Math.hypot(
+        wrapMod(a.lon - startLon, WORLD_LON),
+        wrapMod(a.lat - startLat, WORLD_LAT)
+      );
+      var db = Math.hypot(
+        wrapMod(b.lon - startLon, WORLD_LON),
+        wrapMod(b.lat - startLat, WORLD_LAT)
+      );
 
       return da - db;
     })

@@ -331,6 +331,7 @@ export default {
         class="peel-stage"
         :class="{ 'is-dragging': isDragging }"
         :style="{ '--peel': peel + '%' }"
+        data-cursor="Peel"
         @pointerdown="startDrag"
       >
         <picture class="peel-layer">

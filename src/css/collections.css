@@ -25,13 +25,43 @@
 }
 
 .collection-plate {
+  border: 1px solid var(--line);
   display: block;
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.45s var(--ease);
+  view-timeline: --plate block;
+}
+
+.collection-plate:hover {
+  border-color: rgb(255 255 255 / 45%);
 }
 
 .collection-plate .photo,
 .capsule-hero-media .photo,
 .sibling-card .photo {
   aspect-ratio: 4 / 3;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .collection-plate .cloth-plate {
+      animation: plate-drift linear both;
+      animation-range: entry 0% exit 100%;
+      animation-timeline: --plate;
+      will-change: transform;
+    }
+  }
+}
+
+@keyframes plate-drift {
+  from {
+    transform: translateY(-4.5%) scale(1.09);
+  }
+
+  to {
+    transform: translateY(4.5%) scale(1.09);
+  }
 }
 
 .collection-meta {

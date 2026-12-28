@@ -157,6 +157,24 @@ export default {
           to: '/lookbook'
         },
         {
+          action: 'route',
+          badge: 'ML',
+          id: 'action-materials',
+          meta: 'Six architectural textile, provenance & care dossiers',
+          right: 'Craft',
+          title: 'Materials Lab',
+          to: '/materials'
+        },
+        {
+          action: 'route',
+          badge: 'JN',
+          id: 'action-journal',
+          meta: 'Four essays on architectural weight & light',
+          right: 'Reading',
+          title: 'The Cut Journal',
+          to: '/journal'
+        },
+        {
           action: 'cart',
           badge: 'BG',
           id: 'action-cart',

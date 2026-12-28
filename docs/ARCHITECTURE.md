@@ -1,46 +1,41 @@
 # Storefront Architecture
 
-Style Ease is a static Vue storefront designed for GitHub Pages. It is intentionally front-end only: customer information, orders, catalogue stock, and saved products are simulated in the browser and never sent to a service.
+Style Ease is a static Vue 3 storefront designed for GitHub Pages. It is intentionally front-end only: customer information, orders, catalogue stock, reviews, and saved looks are simulated in the browser and never transmitted to a backend.
 
 ## Application shape
 
-- `src/js/app.js` owns the shared storefront instance and connects route pages through explicit props and events.
-- `src/js/store/storefront.js` is the single source of truth for cart lines, wishlist variants, comparisons, recently viewed products, and demo receipts. It can replace synchronized collections without re-emitting a persistence write.
+- `src/js/app.js` owns the shared storefront instance, global overlays (Quick Find, Bag Drawer, Toast, and desktop Editorial Cursor), and connects route pages through explicit props and events.
+- `src/js/store/storefront.js` is the single source of truth for cart lines, wishlist variants, saved Studio looks, comparisons, recently viewed styles, and demo receipts. It can replace synchronized collections without re-emitting a persistence write.
 - `src/js/store/storage.js` reads and writes a versioned browser-storage snapshot. It validates malformed, outdated, unknown, and invalid-option values before they reach the interface.
-- `src/js/data/catalog.js` contains the static catalogue, release dates, and fixed demonstration stock values.
-- `src/js/pages/` contains route-level page modules. Routes are loaded on demand to keep the initial bundle focused on the app shell.
-- `src/js/utils/catalogue-state.js` turns catalogue search, filters, sort order, and pagination into compact URL query state.
+- `src/js/data/` holds the static 96-style catalogue (`catalog.js`), four seasonal collections (`collections.js`), eight lookbook spreads (`lookbook.js`), sizing tables (`sizing.js`), six textile dossiers (`materials.js`), and four editorial essays (`journal.js`).
+- `src/js/pages/` contains 17 lazy-loaded route modules so the initial bundle remains focused on the shell and entry view.
+- `src/js/webgl/` holds two zero-dependency WebGL2 visual engines: the 96-slot spherical Archive Globe (`spatial-engine.js`) and desktop hover liquid-cloth campaign plates (`cloth-plate.js`).
+- `src/js/utils/catalogue-state.js` turns catalogue search, filters, sort order, view mode, and pagination into compact URL query state.
 
 ## Storefront data rules
 
-Cart and wishlist entries are identified by product, size, and colour. Matching cart variants merge quantities, while the central store caps quantities across all variants at the static product stock value. Product prices are copied onto cart lines so a demo receipt keeps the price shown at the time of selection. The UI retains those selected options in the wishlist, cart, and the product-page toggle state, so removing one saved variant never affects another.
+Cart and wishlist entries are identified by product, size, and colour. Matching cart variants merge quantities, while the central store caps quantities across all variants at the static product stock value. Product prices are copied onto cart lines so a demo receipt preserves the price shown at selection time.
 
-Browser storage is a convenience, not a user account. A saved snapshot may contain cart, compact wishlist variants, comparison, recently viewed, and receipt data, but never checkout delivery details; legacy receipts are rewritten without them when read. Reading the snapshot is defensive: invalid JSON, obsolete versions, unknown products, and unsupported product options are ignored safely. A `storage` event updates those synchronized collections in other tabs without causing write loops. Reviews are separate browser-local records, capped at 50 per product and explicitly described as non-verified demo entries.
+Browser storage is a convenience, not a user account. A saved snapshot may contain cart, compact wishlist variants, saved looks, comparison items, recently viewed products, and receipt data, but never checkout delivery details; legacy receipts are stripped of personal fields on read. Reading the snapshot is defensive: invalid JSON, obsolete versions, unknown products, and unsupported product options are ignored safely. A `storage` event synchronizes collections across open tabs without write loops. Reviews are browser-local records (capped at 50 per product) supporting optional fit feedback (`small`, `true`, `large`) and explicitly labelled as non-verified demo entries.
 
 ## Routing and deployment
 
-The app uses hash routing so bookmarked routes and refreshes work on a GitHub Pages project site. Catalogue URLs can include `q`, `category`, `size`, `color`, `price`, `inStock`, `sort`, and `page` query values. Unknown routes render an accessible recovery screen, while invalid product IDs keep their product-specific screen. Lazy-route failures surface a Retry UI and allow one session-guarded reload before relying on an explicit retry. The Vite production base remains `/style-ease/`, matching the GitHub Pages project path.
+The app uses hash routing (`createWebHashHistory`) so bookmarked routes, shared URLs (`/#/studio?items=...`, `/#/compare?items=...`, `/#/wishlist?items=...`), and refreshes work natively on a GitHub Pages project site. Catalogue URLs preserve `q`, `category`, `collection`, `size`, `color`, `price`, `inStock`, `sort`, `view`, and `page` query values. Unknown routes render an accessible recovery screen, while invalid product IDs retain a product-specific recovery state. Lazy-route failures surface a Retry UI with a single session-guarded reload guard. The Vite production base targets `/style-ease/`.
 
-GitHub Actions installs with `npm ci`, runs `npm run validate` (including the initial JavaScript and CSS gzip budgets), builds the site, and deploys only the generated `dist/` output from `main`.
+GitHub Actions installs dependencies with `npm ci`, runs `npm run validate` (formatting, lint, unit tests, production build, and initial JS/CSS gzip budgets), runs the Playwright E2E suite in CI, and deploys `dist/` automatically from `main`.
 
-## Look and motion
+## Typography, look and motion
 
-The page is black, headings are white uppercase Inter, and photography is black and white. The shop comes first: every product photograph has the same 4:5 shape, and motion stays quiet and answers something the shopper did.
+The storefront uses self-hosted editorial typography with zero third-party font or CDN requests: **Archivo 800** for monumental Swiss Monolith display titles, **Syne** for Avant-Garde editorial headings and navigation rhythm, and **Plus Jakarta Sans** for clean technical metadata and body copy.
 
-- **Photographs** (`components/product-image.js`): lazy ones fade in once. Under a mouse or keyboard focus a photograph returns to colour and eases three percent closer, and anywhere on its card (`data-card`) counts. On touch screens the photographs crossing the middle of the screen do the same, unless the visitor asked to save data. The colour file downloads on first use. The product page never enlarges its photograph: colour opens in a circle from the pointer (`iris`), and "See it in colour" keeps it on.
-- **Home page** (`pages/home.js`, `components/style-runway.js`): pointing at one of the three walkers brings that figure into colour. Featured styles sit on a curved row that is an ordinary sideways scroller underneath, so touch, trackpad and keyboard work as usual and a mouse can throw it. With a mouse the categories read as an index with one trailing photograph; elsewhere they are equal tiles.
-- **Opening scene** (`pages/home.js`): one headline word hangs behind the three figures and the other stands in front. The layers drift a few pixels with the pointer, and the far ones lag slightly on scroll.
-- **Saving, rating and buying**: the heart (`components/heart-button.js`) fills and beats once, stars fill in order, Add to Bag turns into a drawn tick once the bag accepts the style, and the counts in the header roll.
-- **Lists** (`shuffle` in `css/base.css`): when filters, sorting or a removal change a list, what stays glides to its new place and what is new fades in.
-- **Dialogs** (`dialog.js`): a dialog is closed first, which returns focus and the page at once, and then fades out.
-- **Page changes** (`page-transition.js`): pages cross-fade, and a product's photograph travels between the shop and its page.
+- **Photographs** (`components/product-image.js`): Dual-grade local AVIF and WebP plates keep the archive in high-contrast monochrome until pointer hover, keyboard focus, or colour toggle reveals the daylight colour plate on demand.
+- **Opening scene** (`pages/home.js`): Three layered cutout walkers drift across depth planes with pointer parallax while `ANGULAR` and `FASHION` part cleanly on scroll via CSS `view-timeline`.
+- **Liquid-Cloth plates** (`webgl/cloth-plate.js`): Desktop hover initializes a lightweight WebGL2 ripple and dispersion pass across the four collection campaign plates, pausing automatically at rest and releasing WebGL contexts when scrolled off-screen.
+- **96-Slot Archive Globe** (`webgl/spatial-engine.js`): A custom zero-dependency WebGL2 sphere mapping all 96 garments 1-to-1 across `12 × 8` tiles with center-first throttled texture streaming, oil-damped inertia, and an accessible Grid fallback.
+- **Editorial craft** (`components/editorial-cursor.js`, `css/collections.css`, `css/lookbook.css`, `css/journal.css`): Quiet contextual precision cursor labels (`DRAG`, `PEEL`, `EXPLORE`, `READ`, `ZOOM`) over desktop tactile surfaces, subtle scroll parallax on collection plates, View Transitions between shop and product pages, and clean black-on-white `@media print` sheets for Lookbook and Journal.
 
-Rules that keep it smooth: pointer motion goes through the one frame loop in `motion.js`, which sleeps when nothing moves; scroll motion uses CSS scroll timelines rather than scroll listeners; and moving parts change `transform`, `translate` or `opacity` wherever they can. Browsers without scroll timelines or View Transitions show the finished layout, and visitors who prefer reduced motion get still pages.
-
-`scripts/compile-templates.js` turns each `template` string into a render function during the build, so the browser does not download Vue's template compiler. Unit tests use Vue's full build and read the strings directly.
-
-Styles load with the page that needs them. `base` and `shell` are the only two loaded everywhere.
+Performance guardrails: pointer followers share a single idle-sleeping RAF loop (`motion.js`); scroll effects rely on CSS scroll timelines rather than scroll listeners; `scripts/compile-templates.js` precompiles component templates at build time so the browser never downloads Vue's runtime template compiler; route styles load lazily so initial CSS stays strictly under `7.00 KiB` gzip.
 
 ## Verification approach
 
-The suite contains 192 unit tests across 25 files, including mounted Vue component interactions through Vue Test Utils. Ten Playwright scenarios cover the production build's purchase, deep-link, route accessibility, keyboard shopping controls, and mobile flows. `npm run validate` is the local and CI quality gate: formatting, linting, tests, a production build, and bundle budgets; CI follows it with the Playwright suite.
+The automated suite contains **217 unit and component tests across 33 files** (Vitest + Vue Test Utils + happy-dom) and **13 production-build Playwright E2E scenarios** covering checkout, URL state, Style Studio & Saved Looks, Materials Lab, The Cut Journal, shareable Compare/Wishlist links, keyboard shopping, `< 600 KB` initial Home payload with zero third-party requests, `axe-core` accessibility across all 18 routes, and `320px–1920px` overflow checks.

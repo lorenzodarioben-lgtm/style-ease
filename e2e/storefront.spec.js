@@ -84,6 +84,9 @@ test('has no automated accessibility violations on primary routes and navigation
     '/#/lookbook',
     '/#/studio',
     '/#/archive',
+    '/#/materials',
+    '/#/journal',
+    '/#/journal/weight-and-gravity',
     '/#/product/1',
     '/#/product/25',
     '/#/cart',
@@ -140,6 +143,9 @@ test('keeps every page within the viewport, from small phones to wide screens', 
     'lookbook',
     'studio',
     'archive',
+    'materials',
+    'journal',
+    'journal/weight-and-gravity',
     'product/1',
     'product/19',
     'product/25',
@@ -259,7 +265,9 @@ test('composes and saves an outfit in Style Studio into Wishlist Saved Looks and
   page
 }) => {
   await page.goto('/#/product/26');
-  await expect(page.getByRole('heading', { level: 1, name: 'Shearline Leather Moto' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Shearline Leather Moto' })
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'Full View' }).click();
   var lightbox = page.getByRole('dialog', { name: /Studio inspection lightbox/i });
@@ -279,4 +287,33 @@ test('composes and saves an outfit in Style Studio into Wishlist Saved Looks and
   await page.getByRole('button', { name: 'Save Look' }).click();
   await page.goto('/#/wishlist?tab=looks');
   await expect(page.getByRole('link', { name: 'Atelier Moto Study', exact: true })).toBeVisible();
+});
+
+test('supports fit feedback reviews, Materials Lab, Journal reading and shared compare URLs', async ({
+  page
+}) => {
+  await page.goto('/#/product/26');
+  await page.locator('label[for="review-rating-26-5"]').click();
+  await page.getByRole('button', { name: 'True to size' }).click();
+  await page.getByRole('button', { name: 'Submit review' }).click();
+  await expect(page.getByText(/Based on 1 fit report/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Care' }).click();
+  await page.getByRole('link', { name: /Explore Italian Calfskin/ }).click();
+  await expect(page.getByRole('heading', { name: 'Materials Lab' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Italian Calfskin & Hardware', exact: true })
+  ).toBeVisible();
+
+  await page.goto('/#/journal');
+  await expect(page.getByRole('heading', { name: 'The Cut Journal' })).toBeVisible();
+  await page.getByRole('link', { name: 'Read Essay', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Weight & Gravity' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Essay reading progress' })).toBeAttached();
+
+  await page.goto('/#/compare?items=25,26,95');
+  await expect(page.getByText('Viewing a shared comparison selection.')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Split-Toe Tabi Ankle Boots', exact: true })
+  ).toBeVisible();
 });

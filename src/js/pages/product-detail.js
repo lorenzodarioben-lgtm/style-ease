@@ -8,6 +8,7 @@ import {
   getCartProductQuantity,
   getCartItemVariantKey,
   getDefaultSize,
+  getFitFeedbackSummary,
   getProductStock,
   getReviewSummary,
   parseProductId,
@@ -17,6 +18,7 @@ import {
 } from '../utils/catalog-utils.js';
 import { colorSwatches, products } from '../data/catalog.js';
 import { findCollectionByName } from '../data/collections.js';
+import { getMaterialForProduct } from '../data/materials.js';
 import {
   FIT_SCALE,
   formatMeasure,
@@ -154,6 +156,12 @@ export default {
     },
     fitIndex: function () {
       return this.product && this.product.fit ? FIT_SCALE.indexOf(this.product.fit) : -1;
+    },
+    fitFeedbackSummary: function () {
+      return getFitFeedbackSummary(this.reviews);
+    },
+    materialStudy: function () {
+      return getMaterialForProduct(this.product);
     },
     fitRecommendation: function () {
       return this.product
@@ -540,16 +548,28 @@ export default {
         return;
       }
 
-      this.reviews = saveReviews(
-        this.product.id,
-        this.reviews.concat({
-          rating: this.newReview.rating,
-          comment: this.newReview.comment,
-          createdAt: new Date().toISOString()
-        })
-      );
+      var entry = {
+        comment: this.newReview.comment,
+        createdAt: new Date().toISOString(),
+        rating: this.newReview.rating
+      };
+
+      if (this.newReview.fit) {
+        entry.fit = this.newReview.fit;
+      }
+
+      this.reviews = saveReviews(this.product.id, this.reviews.concat(entry));
       this.newReview = createEmptyReview();
       this.reviewStatus = 'Review submitted.';
+    },
+    fitLabel: function (fitValue) {
+      return fitValue === 'small'
+        ? 'Runs small'
+        : fitValue === 'large'
+          ? 'Runs large'
+          : fitValue === 'true'
+            ? 'True to size'
+            : '';
     },
     toggleAccordion: function (section) {
       if (section === 'shipping') {
@@ -592,7 +612,11 @@ export default {
           <div
             ref="photoStage"
             class="product-detail-image"
-            :class="{ 'is-loupe-armed': loupeArmed, 'is-clickable-stage': !loupeArmed }"
+            :class="{
+              'is-loupe-armed': loupeArmed,
+              'is-clickable-stage': !loupeArmed
+            }"
+            :data-cursor="!loupeArmed ? 'Zoom' : null"
             @click="onPhotoClick"
             @pointermove="onPhotoPointerMove"
             @pointerleave="onPhotoPointerLeave"
@@ -917,6 +941,13 @@ export default {
                 </button>
                 <div :id="'care-content-' + product.id" class="accordion-panel" :class="{ 'is-open': showCare }"><div class="accordion-content">
                   <p>{{ careAdvice }}</p>
+                  <router-link
+                    v-if="materialStudy"
+                    class="text-button care-material-link"
+                    :to="{ path: '/materials', query: { material: materialStudy.slug } }"
+                  >
+                    Explore {{ materialStudy.name }} in Materials Lab
+                  </router-link>
                 </div></div>
               </div>
             </div>
@@ -952,6 +983,27 @@ export default {
                   </div>
                 </fieldset>
 
+                <fieldset class="option-group">
+                  <legend>How does it fit? (optional)</legend>
+                  <div class="review-fit-group" role="group" aria-label="Fit feedback">
+                    <button
+                      v-for="opt in [
+                        { key: 'small', label: 'Runs small' },
+                        { key: 'true', label: 'True to size' },
+                        { key: 'large', label: 'Runs large' }
+                      ]"
+                      :key="opt.key"
+                      type="button"
+                      class="review-fit-btn"
+                      :class="{ selected: newReview.fit === opt.key }"
+                      :aria-pressed="String(newReview.fit === opt.key)"
+                      @click="newReview.fit = newReview.fit === opt.key ? '' : opt.key"
+                    >
+                      {{ opt.label }}
+                    </button>
+                  </div>
+                </fieldset>
+
                 <label :for="'review-comment-' + product.id">Your comments (optional)</label>
                 <textarea
                   :id="'review-comment-' + product.id"
@@ -975,6 +1027,20 @@ export default {
               <p class="review-summary" :aria-label="'Average rating ' + reviewSummary.average.toFixed(1) + ' out of 5 stars from ' + reviewSummary.count + ' reviews'">
                 {{ reviewSummary.count }} review{{ reviewSummary.count === 1 ? '' : 's' }} · Average {{ reviewSummary.average.toFixed(1) }} / 5
               </p>
+              <div v-if="fitFeedbackSummary" class="fit-feedback-bar" aria-label="Community fit feedback">
+                <div class="fit-feedback-head">
+                  <strong>{{ fitFeedbackSummary.label }}</strong>
+                  <span>Based on {{ fitFeedbackSummary.count }} fit {{ fitFeedbackSummary.count === 1 ? 'report' : 'reports' }}</span>
+                </div>
+                <div class="fit-feedback-track" aria-hidden="true">
+                  <span class="fit-feedback-marker" :style="{ left: fitFeedbackSummary.position + '%' }"></span>
+                </div>
+                <div class="fit-feedback-labels" aria-hidden="true">
+                  <span>Runs small</span>
+                  <span>True to size</span>
+                  <span>Runs large</span>
+                </div>
+              </div>
               <p class="review-local-note">Reviews are browser-local demo entries and are not verified purchases.</p>
               <label :for="'review-sort-' + product.id">
                 Order reviews
@@ -994,6 +1060,7 @@ export default {
                     :class="{ filled: star <= review.rating }"
                     aria-hidden="true"
                   ><span class="star-shape"></span></span>
+                  <span v-if="review.fit" class="review-fit-tag">{{ fitLabel(review.fit) }}</span>
                 </div>
                 <p class="review-comment" v-if="review.comment">{{ review.comment }}</p>
               </div>

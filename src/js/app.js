@@ -1,8 +1,10 @@
+import { defineAsyncComponent } from 'vue';
 import AppHeader from './components/app-header.js';
 import BagDrawer from './components/bag-drawer.js';
 import CommandPalette from './components/command-palette.js';
 import SiteFooter from './components/site-footer.js';
 import Toast from './components/toast.js';
+import { hasFinePointer, prefersReducedMotion } from './motion.js';
 import { createStorefrontStore } from './store/storefront.js';
 import {
   clearStorefrontState,
@@ -21,6 +23,9 @@ import { playConfirm } from './utils/sound.js';
 import { retryFailedRoute, routeRecoveryState } from './router.js';
 
 const ADDED_TOAST_DURATION_MS = 4500;
+const EditorialCursor = defineAsyncComponent(function () {
+  return import('./components/editorial-cursor.js');
+});
 
 export default {
   name: 'App',
@@ -28,6 +33,7 @@ export default {
     AppHeader,
     BagDrawer,
     CommandPalette,
+    EditorialCursor,
     SiteFooter,
     Toast
   },
@@ -40,6 +46,7 @@ export default {
     return {
       isBagDrawerOpen: false,
       isCommandPaletteOpen: false,
+      mountEditorialCursor: false,
       routeRecovery: routeRecoveryState,
       store: store,
       storeSubscription: unsubscribe
@@ -61,6 +68,11 @@ export default {
 
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       window.addEventListener('storage', this.handleStorageEvent);
+    }
+  },
+  mounted: function () {
+    if (hasFinePointer() && !prefersReducedMotion()) {
+      this.mountEditorialCursor = true;
     }
   },
   beforeUnmount: function () {
@@ -475,6 +487,7 @@ export default {
       />
 
       <toast ref="toast"></toast>
+      <editorial-cursor v-if="mountEditorialCursor"></editorial-cursor>
 
       <main id="main-content" tabindex="-1">
         <section v-if="routeRecovery.hasError" class="container empty-state" role="alert" aria-labelledby="route-recovery-title">

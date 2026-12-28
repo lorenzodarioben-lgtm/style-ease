@@ -2,6 +2,7 @@ import { defineAsyncComponent } from 'vue';
 import { categoryLinks, products } from '../data/catalog.js';
 import { collections } from '../data/collections.js';
 import { lookbookSpreads } from '../data/lookbook.js';
+import ClothPlate from '../components/cloth-plate.js';
 import LookbookSpread from '../components/lookbook-spread.js';
 import ProductImage from '../components/product-image.js';
 import RecentlyViewed from '../components/recently-viewed.js';
@@ -25,6 +26,7 @@ const INDEX_TILT = 14;
 export default {
   name: 'HomePage',
   components: {
+    ClothPlate,
     LookbookSpread,
     ProductImage,
     RecentlyViewed,
@@ -301,15 +303,16 @@ export default {
               :to="'/collections/' + capsule.slug"
               class="capsule-card"
               data-card
+              data-cursor="Explore"
             >
-              <product-image
+              <cloth-plate
                 :src="capsule.image"
                 alt=""
                 :widths="[640, 1200]"
                 :width="1200"
                 :height="900"
                 sizes="(max-width: 768px) 100vw, 50vw"
-              ></product-image>
+              ></cloth-plate>
               <div class="capsule-card-meta">
                 <span class="capsule-number">{{ capsule.number }}</span>
                 <h3>{{ capsule.name }}</h3>
@@ -380,6 +383,21 @@ export default {
         <p class="statement">
           Precision-crafted style that cuts through the ordinary. Embrace geometric elegance and bold architectural design.
         </p>
+
+        <section class="home-house-band" aria-label="Editorial house studies">
+          <router-link to="/journal" class="home-house-door" data-cursor="Read">
+            <span class="home-house-meta">04 Visual Essays</span>
+            <h2>The Cut Journal</h2>
+            <p>Studies on architectural wool weight, silver-to-daylight photography, raw Japanese selvedge and quiet metalwork.</p>
+            <span class="text-button">Read the journal</span>
+          </router-link>
+          <router-link to="/materials" class="home-house-door" data-cursor="Explore">
+            <span class="home-house-meta">06 Textile Dossiers</span>
+            <h2>Materials Lab</h2>
+            <p>Mill provenance, weight specifications, care protocols and archive pieces across wool, merino, selvedge, calfskin and ripstop.</p>
+            <span class="text-button">Enter Materials Lab</span>
+          </router-link>
+        </section>
 
         <recently-viewed
           :products="recentStyles"

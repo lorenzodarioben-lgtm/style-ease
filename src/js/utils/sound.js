@@ -1,11 +1,13 @@
 import { setSoundEnabled, userPreferences } from './commerce.js';
 
-// Pure synthesized Web Audio micro-acoustics. Strictly opt-in (muted by default) and lazily
-// created only after an explicit user gesture. Zero audio files downloaded.
+// Pure synthesized Web Audio micro-acoustics with stereo panning and optional subtle room tone.
+// Strictly opt-in (muted by default) and lazily created only after an explicit user gesture.
 
 var audioContext = null;
 var noiseBuffer = null;
 var lastPeelTime = 0;
+var droneNodes = null;
+var droneWanted = false;
 
 function getContext() {
   if (typeof window === 'undefined') {
@@ -54,12 +56,113 @@ function getNoiseBuffer(ctx) {
   return buffer;
 }
 
+function connectWithPan(ctx, node, panX) {
+  if (
+    typeof ctx.createStereoPanner === 'function' &&
+    typeof panX === 'number' &&
+    Number.isFinite(panX)
+  ) {
+    var panner = ctx.createStereoPanner();
+    var normalized = panX >= 0 && panX <= 1 ? (panX - 0.5) * 1.4 : panX;
+
+    panner.pan.setValueAtTime(Math.max(-0.75, Math.min(0.75, normalized)), ctx.currentTime);
+    node.connect(panner);
+    panner.connect(ctx.destination);
+    return;
+  }
+
+  node.connect(ctx.destination);
+}
+
+function stopDrone() {
+  if (!droneNodes) {
+    return;
+  }
+
+  try {
+    var ctx = droneNodes.ctx;
+    var now = ctx.currentTime;
+
+    droneNodes.master.gain.cancelScheduledValues(now);
+    droneNodes.master.gain.setTargetAtTime(0.0001, now, 0.14);
+
+    var closing = droneNodes;
+
+    setTimeout(function () {
+      try {
+        closing.oscA.stop();
+        closing.oscB.stop();
+      } catch {
+        // Ignore already-stopped oscillators.
+      }
+    }, 420);
+  } catch {
+    // Ignore teardown failures in headless environments.
+  }
+
+  droneNodes = null;
+}
+
+function syncDrone() {
+  if (!droneWanted || !isSoundEnabled() || (typeof document !== 'undefined' && document.hidden)) {
+    stopDrone();
+    return;
+  }
+
+  if (droneNodes) {
+    return;
+  }
+
+  var ctx = getContext();
+
+  if (!ctx) {
+    return;
+  }
+
+  try {
+    var now = ctx.currentTime;
+    var oscA = ctx.createOscillator();
+    var oscB = ctx.createOscillator();
+    var filter = ctx.createBiquadFilter();
+    var master = ctx.createGain();
+
+    oscA.type = 'sine';
+    oscB.type = 'triangle';
+    oscA.frequency.setValueAtTime(55, now);
+    oscB.frequency.setValueAtTime(82.41, now);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(160, now);
+
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(0.0085, now + 1.2);
+
+    oscA.connect(filter);
+    oscB.connect(filter);
+    filter.connect(master);
+    master.connect(ctx.destination);
+
+    oscA.start(now);
+    oscB.start(now);
+    droneNodes = { ctx: ctx, master: master, oscA: oscA, oscB: oscB };
+  } catch {
+    droneNodes = null;
+  }
+}
+
 export function isSoundEnabled() {
   return Boolean(userPreferences.sound);
 }
 
+export function setAmbientResonance(active) {
+  droneWanted = Boolean(active);
+  syncDrone();
+}
+
 export function toggleAtelierSound() {
   var next = setSoundEnabled(!userPreferences.sound);
+
+  syncDrone();
 
   if (next) {
     playTick(1.1);
@@ -68,8 +171,8 @@ export function toggleAtelierSound() {
   return next;
 }
 
-// Crisp camera-shutter / architectural click for button sweeps, pins and switches.
-export function playTick(pitch) {
+// Crisp camera-shutter / architectural click with optional stereo X pan (-1..1 or 0..1 ratio).
+export function playTick(pitch, panX) {
   if (!isSoundEnabled()) {
     return false;
   }
@@ -95,7 +198,7 @@ export function playTick(pitch) {
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    connectWithPan(ctx, gain, panX);
     osc.start(now);
     osc.stop(now + 0.036);
     return true;
@@ -104,8 +207,8 @@ export function playTick(pitch) {
   }
 }
 
-// Soft velocity-modulated fabric brush for dragging the Colour-Peel Blade or flinging the Archive.
-export function playPeel(velocity) {
+// Soft velocity-modulated fabric brush with stereo panning across the screen.
+export function playPeel(velocity, panX) {
   if (!isSoundEnabled()) {
     return false;
   }
@@ -142,7 +245,7 @@ export function playPeel(velocity) {
 
     source.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    connectWithPan(ctx, gain, panX);
     source.start(now);
     source.stop(now + 0.1);
     return true;
@@ -179,7 +282,7 @@ export function playConfirm() {
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      connectWithPan(ctx, gain, index === 0 ? -0.18 : 0.18);
       osc.start(start);
       osc.stop(start + 0.17);
     });

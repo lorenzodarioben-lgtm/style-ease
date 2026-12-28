@@ -5,6 +5,7 @@ const REVIEW_STORAGE_PREFIX = 'reviews-product-';
 const DEFAULT_TRUNCATE_LENGTH = 20;
 const MAX_REVIEW_COMMENT_LENGTH = 500;
 const MAX_REVIEWS_PER_PRODUCT = 50;
+const REVIEW_FIT_OPTIONS = ['small', 'true', 'large'];
 
 export function calculateCartTotal(cart) {
   if (!Array.isArray(cart)) {
@@ -46,8 +47,9 @@ export function createEmptyFilters() {
 
 export function createEmptyReview() {
   return {
-    rating: 0,
-    comment: ''
+    comment: '',
+    fit: '',
+    rating: 0
   };
 }
 
@@ -86,6 +88,10 @@ function sanitizeReview(review) {
 
   if (createdAt) {
     sanitizedReview.createdAt = createdAt;
+  }
+
+  if (typeof review.fit === 'string' && REVIEW_FIT_OPTIONS.indexOf(review.fit) > -1) {
+    sanitizedReview.fit = review.fit;
   }
 
   return sanitizedReview;
@@ -172,6 +178,35 @@ export function getReviewSummary(reviews) {
   return {
     average: safeReviews.length ? totalRating / safeReviews.length : 0,
     count: safeReviews.length
+  };
+}
+
+export function getFitFeedbackSummary(reviews) {
+  var safeReviews = sanitizeReviews(reviews);
+  var counts = { large: 0, small: 0, true: 0 };
+  var scoreSum = 0;
+  var total = 0;
+
+  safeReviews.forEach(function (review) {
+    if (review.fit && Object.prototype.hasOwnProperty.call(counts, review.fit)) {
+      counts[review.fit] += 1;
+      total += 1;
+      scoreSum += review.fit === 'small' ? 0 : review.fit === 'large' ? 100 : 50;
+    }
+  });
+
+  if (!total) {
+    return null;
+  }
+
+  var position = Math.round(scoreSum / total);
+  var label = position < 35 ? 'Runs small' : position > 65 ? 'Runs large' : 'True to size';
+
+  return {
+    count: total,
+    counts: counts,
+    label: label,
+    position: position
   };
 }
 

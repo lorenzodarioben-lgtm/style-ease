@@ -88,7 +88,14 @@
 .runway-item {
   flex: 0 0 clamp(250px, 27vw, 460px);
   scroll-snap-align: center;
+  transform: skewX(var(--runway-skew, 0deg));
+  transition: transform 0.32s ease-out;
   view-timeline: --card inline;
+  will-change: transform;
+}
+
+.runway-track.is-dragging .runway-item {
+  transition: none;
 }
 
 .runway-card {
