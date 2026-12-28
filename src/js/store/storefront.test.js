@@ -82,6 +82,28 @@ describe('storefront store', function () {
     expect(store.state.cart[0].quantity).toBe(5);
   });
 
+  it('updates a cart item variant inline and merges duplicate lines safely', function () {
+    var store = createStorefrontStore();
+
+    store.addCartItem(
+      Object.assign({}, products[0], { selectedSize: 'M', selectedColor: 'Black', quantity: 2 })
+    );
+    store.addCartItem(
+      Object.assign({}, products[0], { selectedSize: 'L', selectedColor: 'Black', quantity: 1 })
+    );
+
+    expect(store.updateCartItemVariant(0, 'S', 'White')).toBe(true);
+    expect(store.state.cart[0]).toMatchObject({ selectedSize: 'S', selectedColor: 'White' });
+
+    expect(store.updateCartItemVariant(0, 'L', 'Black')).toBe(true);
+    expect(store.state.cart).toHaveLength(1);
+    expect(store.state.cart[0]).toMatchObject({
+      quantity: 3,
+      selectedColor: 'Black',
+      selectedSize: 'L'
+    });
+  });
+
   it('caps additions and quantity updates at the product stock level', function () {
     var lowStockProduct = Object.assign({}, products[0], { stock: 3 });
     var store = createStorefrontStore();

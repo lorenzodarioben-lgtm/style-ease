@@ -1,6 +1,7 @@
 import { reactive } from 'vue';
 import { createRouter, createWebHashHistory } from 'vue-router';
 import { finishPageTransition, startPageTransition } from './page-transition.js';
+import { findCollectionBySlug } from './data/collections.js';
 import { findProductById, parseProductId } from './utils/catalog-utils.js';
 
 const APP_TITLE = 'Style Ease';
@@ -98,9 +99,31 @@ export function getRouteTitle(route) {
       return 'Search: ' + route.query.q.trim() + ' - ' + APP_TITLE;
     }
 
+    if (route.query && route.query.collection) {
+      return route.query.collection + ' - ' + APP_TITLE;
+    }
+
     return route.query && route.query.category
       ? route.query.category + ' - ' + APP_TITLE
       : 'Product Catalogue - ' + APP_TITLE;
+  }
+
+  if (route.path === '/collections') {
+    return 'Collections - ' + APP_TITLE;
+  }
+
+  if (route.path === '/lookbook') {
+    return 'The Lookbook - ' + APP_TITLE;
+  }
+
+  if (route.path === '/archive') {
+    return 'The Archive - ' + APP_TITLE;
+  }
+
+  if (route.path.indexOf('/collections/') === 0) {
+    var collection = findCollectionBySlug(route.params.slug);
+
+    return (collection ? collection.name : 'Collection Not Found') + ' - ' + APP_TITLE;
   }
 
   if (route.path === '/cart') {
@@ -151,6 +174,30 @@ export const routes = [
     path: '/products',
     component: function () {
       return import('./pages/products.js');
+    }
+  },
+  {
+    path: '/collections',
+    component: function () {
+      return import('./pages/collections.js');
+    }
+  },
+  {
+    path: '/collections/:slug',
+    component: function () {
+      return import('./pages/collections.js');
+    }
+  },
+  {
+    path: '/lookbook',
+    component: function () {
+      return import('./pages/lookbook.js');
+    }
+  },
+  {
+    path: '/archive',
+    component: function () {
+      return import('./pages/archive.js');
     }
   },
   {

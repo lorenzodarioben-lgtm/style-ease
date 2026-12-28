@@ -1,5 +1,14 @@
 import '../../css/commerce.css';
 import { calculateCartTotal, formatPrice } from '../utils/catalog-utils.js';
+import {
+  calculateOrderBreakdown,
+  getPackagingOption,
+  getShippingOption,
+  PACKAGING_OPTIONS,
+  PROMO_CODES,
+  SHIPPING_OPTIONS,
+  validatePromoCode
+} from '../utils/commerce.js';
 import DeliveryProgress from '../components/delivery-progress.js';
 
 export default {
@@ -14,27 +23,56 @@ export default {
         return [];
       }
     },
+    giftNote: {
+      type: String,
+      default: ''
+    },
     orders: {
       type: Array,
       default: function () {
         return [];
       }
+    },
+    packagingOption: {
+      type: String,
+      default: 'standard'
+    },
+    promoCode: {
+      type: String,
+      default: ''
+    },
+    shippingMethod: {
+      type: String,
+      default: 'standard'
     }
   },
-  emits: ['complete-order'],
+  emits: ['apply-promo', 'complete-order', 'set-gift-note', 'set-packaging', 'set-shipping'],
   data: function () {
     return {
       address: '',
       city: '',
       email: '',
       fieldErrors: {},
+      localGiftNote: this.giftNote || '',
+      localPackaging: this.packagingOption || 'standard',
+      localShipping: this.shippingMethod || 'standard',
       name: '',
       orderPlaced: false,
+      packagingOptions: PACKAGING_OPTIONS,
       paymentMethod: 'credit',
       postcode: '',
+      promoFeedback: '',
+      promoHints: Object.keys(PROMO_CODES),
+      promoInput: this.promoCode || '',
+      shippingOptions: SHIPPING_OPTIONS,
       step: 1,
       validationError: ''
     };
+  },
+  watch: {
+    promoCode: function (code) {
+      this.promoInput = code || '';
+    }
   },
   computed: {
     deliveryAddress: function () {
@@ -50,9 +88,63 @@ export default {
     },
     totalPrice: function () {
       return calculateCartTotal(this.cart);
+    },
+    orderBreakdown: function () {
+      return calculateOrderBreakdown({
+        packagingOption: this.localPackaging,
+        promoCode: this.promoCode,
+        shippingMethod: this.localShipping,
+        subtotal: this.totalPrice
+      });
+    },
+    selectedShippingOption: function () {
+      return getShippingOption(this.localShipping);
+    },
+    selectedPackagingOption: function () {
+      return getPackagingOption(this.localPackaging);
     }
   },
   methods: {
+    applyPromo: function (candidate) {
+      var codeToTest = typeof candidate === 'string' ? candidate : this.promoInput;
+      var result = validatePromoCode(codeToTest, this.totalPrice);
+
+      this.promoFeedback = result.message;
+
+      if (!result.ok) {
+        return false;
+      }
+
+      this.promoInput = result.promo.code;
+      this.$emit('apply-promo', result.promo.code);
+      return true;
+    },
+    clearPromo: function () {
+      this.promoInput = '';
+      this.promoFeedback = 'Promo code removed.';
+      this.$emit('apply-promo', '');
+    },
+    chooseShipping: function (id) {
+      this.localShipping = id;
+      this.$emit('set-shipping', id);
+    },
+    choosePackaging: function (id) {
+      this.localPackaging = id;
+      this.$emit('set-packaging', id);
+    },
+    updateGiftNote: function (value) {
+      this.localGiftNote = value;
+      this.$emit('set-gift-note', value);
+    },
+    shippingOptionCostLabel: function (option) {
+      var result = calculateOrderBreakdown({
+        promoCode: this.promoCode,
+        shippingMethod: option.id,
+        subtotal: this.totalPrice
+      });
+
+      return result.shippingCost === 0 ? 'Complimentary' : formatPrice(result.shippingCost);
+    },
     formatPrice: function (price) {
       return formatPrice(price);
     },
@@ -177,8 +269,12 @@ export default {
           name: this.name.trim(),
           postcode: this.postcode.trim()
         },
+        giftNote: typeof this.localGiftNote === 'string' ? this.localGiftNote.trim() : '',
         items: this.cart,
-        paymentMethod: this.paymentMethod
+        packagingOption: this.localPackaging || 'standard',
+        paymentMethod: this.paymentMethod,
+        promoCode: this.promoCode || '',
+        shippingMethod: this.localShipping || 'standard'
       });
       return true;
     }
@@ -191,7 +287,7 @@ export default {
         <svg class="tick confirmation-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.2 8.8-9.4" /></svg>
         <h2 ref="confirmationHeading" tabindex="-1">Order request received, {{ name }}.</h2>
         <p>This portfolio demonstration does not process payments or create real orders.</p>
-        <p>Delivery details: {{ address }}, {{ city }}, {{ postcode }}</p>
+        <p>Delivery details: {{ address }}, {{ city }}, {{ postcode }} · {{ selectedShippingOption.label }}</p>
         <p v-if="latestOrder"><strong>Demo receipt: {{ latestOrder.id }}</strong></p>
         <router-link
           v-if="latestOrder"
@@ -247,6 +343,59 @@ export default {
             </div>
           </div>
 
+          <div class="choice-section">
+            <h3>Demo courier method</h3>
+            <div class="choice-list" role="group" aria-label="Demo courier method">
+              <button
+                v-for="option in shippingOptions"
+                :key="option.id"
+                type="button"
+                class="choice-card"
+                :class="{ selected: localShipping === option.id }"
+                :aria-pressed="String(localShipping === option.id)"
+                @click="chooseShipping(option.id)"
+              >
+                <span class="choice-card-title">
+                  <strong>{{ option.label }}</strong>
+                  <span>{{ shippingOptionCostLabel(option) }}</span>
+                </span>
+                <span class="choice-card-sub">{{ option.eta }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="choice-section">
+            <h3>Packaging &amp; gift note</h3>
+            <div class="choice-list" role="group" aria-label="Packaging option">
+              <button
+                v-for="pack in packagingOptions"
+                :key="pack.id"
+                type="button"
+                class="choice-card"
+                :class="{ selected: localPackaging === pack.id }"
+                :aria-pressed="String(localPackaging === pack.id)"
+                @click="choosePackaging(pack.id)"
+              >
+                <span class="choice-card-title">
+                  <strong>{{ pack.label }}</strong>
+                  <span>{{ pack.cost === 0 ? 'Complimentary' : '+' + formatPrice(pack.cost) }}</span>
+                </span>
+                <span class="choice-card-sub">{{ pack.description }}</span>
+              </button>
+            </div>
+            <div class="form-section">
+              <label for="checkout-gift-note">Optional gift note (printed on demo receipt)</label>
+              <textarea
+                id="checkout-gift-note"
+                rows="2"
+                maxlength="160"
+                :value="localGiftNote"
+                placeholder="Add a short message..."
+                @input="updateGiftNote($event.target.value)"
+              ></textarea>
+            </div>
+          </div>
+
           <button class="button checkout-btn" type="submit">Continue to Review</button>
         </fieldset>
 
@@ -275,6 +424,18 @@ export default {
                 <dt>Address</dt>
                 <dd>{{ deliveryAddress }}</dd>
               </div>
+              <div>
+                <dt>Courier</dt>
+                <dd>{{ selectedShippingOption.label }} ({{ shippingOptionCostLabel(selectedShippingOption) }})</dd>
+              </div>
+              <div>
+                <dt>Packaging</dt>
+                <dd>{{ selectedPackagingOption.label }}</dd>
+              </div>
+              <div v-if="localGiftNote.trim()">
+                <dt>Gift note</dt>
+                <dd>{{ localGiftNote.trim() }}</dd>
+              </div>
             </dl>
           </section>
           <div class="checkout-navigation">
@@ -291,7 +452,40 @@ export default {
               {{ orderItemDescription(item) }}
             </li>
           </ul>
-          <p><strong>Total: {{ formatPrice(totalPrice) }}</strong></p>
+
+          <div class="promo-form">
+            <label for="checkout-promo-code">Demo promo code</label>
+            <div class="promo-input-row">
+              <input id="checkout-promo-code" v-model="promoInput" type="text" placeholder="THECUT15" autocomplete="off" />
+              <button class="button button-outline promo-apply-btn" type="button" @click="applyPromo()">Apply</button>
+            </div>
+            <div class="promo-hints">
+              <span>Try:</span>
+              <button v-for="code in promoHints" :key="code" type="button" class="promo-hint-chip" @click="applyPromo(code)">{{ code }}</button>
+              <button v-if="promoCode" type="button" class="text-button" @click="clearPromo">Remove</button>
+            </div>
+            <p v-if="promoFeedback" class="promo-feedback" role="status" aria-live="polite">{{ promoFeedback }}</p>
+          </div>
+
+          <dl class="summary-lines">
+            <div><dt>Subtotal</dt><dd>{{ formatPrice(orderBreakdown.subtotal) }}</dd></div>
+            <div v-if="orderBreakdown.discount > 0">
+              <dt>Promo ({{ orderBreakdown.promoCode }})</dt>
+              <dd>−{{ formatPrice(orderBreakdown.discount) }}</dd>
+            </div>
+            <div>
+              <dt>{{ selectedShippingOption.label }}</dt>
+              <dd>{{ orderBreakdown.shippingCost === 0 ? 'Complimentary' : formatPrice(orderBreakdown.shippingCost) }}</dd>
+            </div>
+            <div v-if="orderBreakdown.packagingCost > 0">
+              <dt>{{ selectedPackagingOption.label }}</dt>
+              <dd>{{ formatPrice(orderBreakdown.packagingCost) }}</dd>
+            </div>
+            <div class="summary-total">
+              <dt>Total</dt>
+              <dd>{{ formatPrice(orderBreakdown.total) }}</dd>
+            </div>
+          </dl>
         </aside>
       </form>
     </div>

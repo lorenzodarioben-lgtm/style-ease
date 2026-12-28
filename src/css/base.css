@@ -21,6 +21,20 @@
   --header: 64px;
   --section: clamp(72px, 10vw, 160px);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Architectural all-sans typography:
+     Swiss Monolith (Archivo) + Avant-Garde (Syne) + Plus Jakarta Sans */
+  --font-monolith: 'Archivo', 'Inter Fallback', sans-serif;
+  --font-avant: 'Syne', 'Inter Fallback', sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Inter Fallback', sans-serif;
+  --nav-size: 0.71rem;
+  --nav-weight: 500;
+  --nav-tracking: 0.17em;
+  --nav-transform: uppercase;
+  --button-size: 0.78rem;
+  --button-weight: 500;
+  --button-tracking: 0.14em;
+  --button-transform: uppercase;
 }
 
 *,
@@ -41,10 +55,11 @@ html {
 body {
   background: var(--black);
   color: var(--white);
-  font:
-    400 1rem/1.6 'Inter',
-    'Inter Fallback',
-    sans-serif;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 1.62;
   overflow-x: clip;
 }
 
@@ -97,9 +112,10 @@ fieldset {
 h1,
 h2,
 h3 {
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  font-family: var(--font-monolith);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -150,13 +166,19 @@ main:focus,
 }
 
 .page-title {
-  font-size: clamp(2rem, 4vw, 3.75rem);
-  letter-spacing: -0.035em;
-  line-height: 1;
+  font-family: var(--font-monolith);
+  font-size: clamp(2.15rem, 4.1vw, 3.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
 }
 
 .section-title {
-  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  font-family: var(--font-avant);
+  font-size: clamp(1.25rem, 2.3vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
 }
 
 .button {
@@ -165,19 +187,25 @@ main:focus,
   border: 1px solid var(--white);
   color: var(--black);
   display: inline-flex;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-size: var(--button-size);
+  font-weight: var(--button-weight);
+  isolation: isolate;
   justify-content: center;
+  letter-spacing: var(--button-tracking);
   line-height: 1.2;
-  min-height: 52px;
+  min-height: 50px;
+  overflow: hidden;
   padding: 14px 28px;
+  position: relative;
   text-align: center;
   text-decoration: none;
+  text-transform: var(--button-transform);
   transition:
-    background-color 0.25s,
-    border-color 0.25s,
-    color 0.25s,
-    transform 0.25s var(--ease);
+    background-color 0.4s var(--ease),
+    border-color 0.4s var(--ease),
+    color 0.4s var(--ease),
+    transform 0.35s var(--ease);
 }
 
 .button:active:not(:disabled) {
@@ -185,20 +213,22 @@ main:focus,
 }
 
 .button-outline {
-  background: none;
+  background: transparent;
   border-color: var(--edge);
   color: var(--white);
 }
 
 @media (hover: hover) {
   .button:not(:disabled):hover {
-    background: var(--silver);
-    border-color: var(--silver);
+    background: #dcdcdc;
+    border-color: #dcdcdc;
+    color: var(--black);
   }
 
   .button-outline:not(:disabled):hover {
-    background: none;
+    background: rgb(255 255 255 / 12%);
     border-color: var(--white);
+    color: var(--white);
   }
 }
 
@@ -351,6 +381,14 @@ textarea:hover {
 .card-price {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+.swatch-dot {
+  border: 1px solid rgb(255 255 255 / 35%);
+  display: inline-block;
+  flex: none;
+  height: 12px;
+  width: 12px;
 }
 
 .empty-state {

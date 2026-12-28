@@ -9,6 +9,7 @@ import {
   getCartItemQuantity,
   getProductStock
 } from '../utils/catalog-utils.js';
+import { calculateOrderBreakdown, normalizePromoCode } from '../utils/commerce.js';
 
 function cloneItems(items) {
   return Array.isArray(items)
@@ -74,10 +75,16 @@ export function createStorefrontStore(initialState) {
   var state = reactive({
     cart: restoreCartItems(initial.cart),
     comparison: cloneItems(initial.comparison).slice(0, 3),
+    giftNote: typeof initial.giftNote === 'string' ? initial.giftNote : '',
     orders: Array.isArray(initial.orders) ? initial.orders.slice(0, 12) : [],
+    packagingOption:
+      typeof initial.packagingOption === 'string' ? initial.packagingOption : 'standard',
+    promoCode: typeof initial.promoCode === 'string' ? normalizePromoCode(initial.promoCode) : '',
     recentlyViewed: cloneItems(initial.recentlyViewed),
     searchInput: typeof initial.searchInput === 'string' ? initial.searchInput : '',
     searchQuery: typeof initial.searchQuery === 'string' ? initial.searchQuery : '',
+    shippingMethod:
+      typeof initial.shippingMethod === 'string' ? initial.shippingMethod : 'standard',
     wishlist: Array.isArray(initial.wishlist)
       ? initial.wishlist.map(createWishlistItem).filter(Boolean)
       : []
@@ -210,10 +217,14 @@ export function createStorefrontStore(initialState) {
     reset: function () {
       state.cart.splice(0);
       state.comparison.splice(0);
+      state.giftNote = '';
       state.orders.splice(0);
+      state.packagingOption = 'standard';
+      state.promoCode = '';
       state.recentlyViewed.splice(0);
       state.searchInput = '';
       state.searchQuery = '';
+      state.shippingMethod = 'standard';
       state.wishlist.splice(0);
       notify();
     },
@@ -223,6 +234,21 @@ export function createStorefrontStore(initialState) {
       }
 
       var customer = details.customer || {};
+      var subtotal = calculateCartTotal(details.items);
+      var hasExtras = Boolean(
+        details.promoCode ||
+        details.shippingMethod ||
+        details.packagingOption ||
+        (typeof details.giftNote === 'string' && details.giftNote.trim())
+      );
+      var breakdown = hasExtras
+        ? calculateOrderBreakdown({
+            packagingOption: details.packagingOption || 'standard',
+            promoCode: details.promoCode || '',
+            shippingMethod: details.shippingMethod || 'standard',
+            subtotal: subtotal
+          })
+        : null;
       var order = {
         createdAt: new Date().toISOString(),
         customer: {
@@ -235,13 +261,92 @@ export function createStorefrontStore(initialState) {
         id: 'DEMO-' + Date.now().toString(36).toUpperCase(),
         items: cloneItems(details.items),
         paymentMethod: String(details.paymentMethod || 'credit'),
-        total: calculateCartTotal(details.items)
+        total: breakdown ? breakdown.total : subtotal
       };
+
+      if (breakdown) {
+        order.subtotal = breakdown.subtotal;
+        order.discount = breakdown.discount;
+        order.promoCode = breakdown.promoCode;
+        order.shippingCost = breakdown.shippingCost;
+        order.shippingMethod = breakdown.shippingMethod;
+        order.packagingCost = breakdown.packagingCost;
+        order.packagingOption = breakdown.packagingOption;
+      }
+
+      if (typeof details.giftNote === 'string' && details.giftNote.trim()) {
+        order.giftNote = details.giftNote.trim().slice(0, 160);
+      }
 
       state.orders.unshift(order);
       state.orders.splice(12);
+      state.promoCode = '';
+      state.giftNote = '';
+      state.packagingOption = 'standard';
       notify();
       return order;
+    },
+    setGiftNote: function (value) {
+      state.giftNote = typeof value === 'string' ? value.slice(0, 160) : '';
+      notify();
+    },
+    setPackagingOption: function (option) {
+      state.packagingOption = option === 'garment-bag' ? 'garment-bag' : 'standard';
+      notify();
+    },
+    setPromoCode: function (code) {
+      state.promoCode = normalizePromoCode(code);
+      notify();
+    },
+    setShippingMethod: function (method) {
+      state.shippingMethod = method === 'express' || method === 'atelier' ? method : 'standard';
+      notify();
+    },
+    updateCartItemVariant: function (index, nextSize, nextColor) {
+      if (!Number.isInteger(index) || index < 0 || index >= state.cart.length) {
+        return false;
+      }
+
+      var current = state.cart[index];
+      var product = findProductById(current.id) || current;
+      var resolvedSize =
+        Array.isArray(product.sizes) && product.sizes.indexOf(nextSize) > -1
+          ? nextSize
+          : current.selectedSize;
+      var resolvedColor =
+        Array.isArray(product.colors) && product.colors.indexOf(nextColor) > -1
+          ? nextColor
+          : current.selectedColor;
+
+      if (resolvedSize === current.selectedSize && resolvedColor === current.selectedColor) {
+        return false;
+      }
+
+      var updated = Object.assign({}, current, {
+        selectedColor: resolvedColor,
+        selectedSize: resolvedSize
+      });
+      var nextKey = getCartItemVariantKey(updated);
+      var duplicateIndex = state.cart.findIndex(function (item, candidateIndex) {
+        return candidateIndex !== index && getCartItemVariantKey(item) === nextKey;
+      });
+
+      if (duplicateIndex > -1) {
+        var otherQty =
+          getCartProductQuantity(state.cart, current.id, duplicateIndex) - current.quantity;
+        var limit = Math.max(1, getProductStock(product) - Math.max(0, otherQty));
+
+        state.cart[duplicateIndex].quantity = Math.min(
+          state.cart[duplicateIndex].quantity + current.quantity,
+          limit
+        );
+        state.cart.splice(index, 1);
+      } else {
+        state.cart.splice(index, 1, updated);
+      }
+
+      notify();
+      return true;
     },
     toggleComparison: function (product) {
       if (!product || !Number.isInteger(Number(product.id))) {

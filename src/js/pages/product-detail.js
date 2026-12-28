@@ -15,7 +15,16 @@ import {
   saveReviews,
   sortReviews
 } from '../utils/catalog-utils.js';
-import { products } from '../data/catalog.js';
+import { colorSwatches, products } from '../data/catalog.js';
+import { findCollectionByName } from '../data/collections.js';
+import {
+  FIT_SCALE,
+  formatMeasure,
+  getMeasurementTable,
+  recommendSize,
+  supportsFitFinder
+} from '../data/sizing.js';
+import { setMeasurementUnit, userPreferences } from '../utils/commerce.js';
 import { closeDialog } from '../dialog.js';
 import HeartButton from '../components/heart-button.js';
 import RecentlyViewed from '../components/recently-viewed.js';
@@ -23,9 +32,18 @@ import ProductImage from '../components/product-image.js';
 
 // Care advice follows the material. One washing instruction for boots and knitwear would be wrong.
 const CARE_RULES = [
-  { material: /leather|metal|steel|glass|acetate/i, advice: 'Wipe clean with a soft, dry cloth.' },
-  { material: /nylon|synthetic/i, advice: 'Wipe clean with a damp cloth and air dry.' },
-  { material: /wool|cashmere/i, advice: 'Hand wash cool, or dry clean. Dry flat, away from heat.' }
+  {
+    material: /leather|calfskin|metal|steel|glass|acetate/i,
+    advice: 'Wipe clean with a soft, dry cloth.'
+  },
+  {
+    material: /nylon|synthetic|ripstop|canvas/i,
+    advice: 'Wipe clean with a damp cloth and air dry.'
+  },
+  {
+    material: /wool|cashmere|merino/i,
+    advice: 'Hand wash cool, or dry clean. Dry flat, away from heat.'
+  }
 ];
 const ADDED_MESSAGE_MS = 1800;
 const DEFAULT_CARE = 'Machine wash cold with similar colours. Hang to dry.';
@@ -72,8 +90,14 @@ export default {
   },
   data: function () {
     return {
+      colorSwatches: colorSwatches,
+      fitHeightCm: 176,
+      fitPreference: 'standard',
+      fitScale: FIT_SCALE,
+      fitWeightKg: 70,
       isAdded: false,
       newReview: createEmptyReview(),
+      preferences: userPreferences,
       previewRating: 0,
       product: null,
       reviewStatus: '',
@@ -115,6 +139,29 @@ export default {
 
       return rule ? rule.advice : DEFAULT_CARE;
     },
+    collectionEntry: function () {
+      return this.product && this.product.collection
+        ? findCollectionByName(this.product.collection) || null
+        : null;
+    },
+    fitIndex: function () {
+      return this.product && this.product.fit ? FIT_SCALE.indexOf(this.product.fit) : -1;
+    },
+    fitRecommendation: function () {
+      return this.product
+        ? recommendSize(this.product, {
+            heightCm: this.fitHeightCm,
+            preference: this.fitPreference,
+            weightKg: this.fitWeightKg
+          })
+        : null;
+    },
+    hasFitFinder: function () {
+      return supportsFitFinder(this.product);
+    },
+    measurementTable: function () {
+      return getMeasurementTable(this.product);
+    },
     isWishlisted: function () {
       var product = this.product;
       var selectedVariant = product
@@ -145,6 +192,19 @@ export default {
         return item.id !== currentProductId;
       });
     },
+    styledWithProducts: function () {
+      var product = this.product;
+
+      if (!product || !Array.isArray(product.styledWith)) {
+        return [];
+      }
+
+      return product.styledWith
+        .map(function (id) {
+          return findProductById(id);
+        })
+        .filter(Boolean);
+    },
     relatedStyles: function () {
       var product = this.product;
 
@@ -152,11 +212,20 @@ export default {
         return [];
       }
 
+      var styledIds = Array.isArray(product.styledWith) ? product.styledWith : [];
       var related = products.filter(function (candidate) {
-        return candidate.id !== product.id && candidate.category === product.category;
+        return (
+          candidate.id !== product.id &&
+          styledIds.indexOf(candidate.id) === -1 &&
+          candidate.category === product.category
+        );
       });
       var complementary = products.filter(function (candidate) {
-        return candidate.id !== product.id && candidate.category !== product.category;
+        return (
+          candidate.id !== product.id &&
+          styledIds.indexOf(candidate.id) === -1 &&
+          candidate.category !== product.category
+        );
       });
 
       return related.concat(complementary).slice(0, 4);
@@ -221,8 +290,23 @@ export default {
     }
   },
   methods: {
+    applyRecommendedSize: function () {
+      if (this.fitRecommendation) {
+        this.selectedSize = this.fitRecommendation.size;
+        this.closeSizeGuide();
+      }
+    },
+    formatMeasure: function (value) {
+      return formatMeasure(value, this.preferences.unit);
+    },
+    setMeasureUnit: function (unit) {
+      setMeasurementUnit(unit);
+    },
     formatPrice: function (price) {
       return formatPrice(price);
+    },
+    swatchHex: function (colorName) {
+      return this.colorSwatches[colorName] || '#767676';
     },
     handleAddToCart: function () {
       if (!this.product) {
@@ -237,18 +321,14 @@ export default {
     },
     loadProduct: function () {
       var productId = parseProductId(this.$route.params.id);
-      var product = findProductById(productId);
+      var product = productId ? findProductById(productId) : null;
 
       this.product = product || null;
       this.isAdded = false;
       this.previewRating = 0;
-      this.showCare = false;
-      this.showShipping = false;
-      this.showSizeGuide = false;
-      this.showsColour = false;
-      this.sizeGuideTrigger = null;
-      this.newReview = createEmptyReview();
       this.reviewStatus = '';
+      this.showsColour = false;
+      this.newReview = createEmptyReview();
       this.shareStatus = '';
       this.selectedQuantity = 1;
 
@@ -273,6 +353,9 @@ export default {
     setRating: function (rating) {
       this.newReview.rating = rating;
       this.reviewStatus = 'Selected ' + rating + ' out of 5 stars.';
+    },
+    setSelectedColor: function (color) {
+      this.selectedColor = color;
     },
     setSelectedSize: function (size) {
       this.selectedSize = size;
@@ -409,14 +492,29 @@ export default {
           </div>
 
           <div class="product-detail-info">
-            <router-link class="text-button product-category" :to="{ path: '/products', query: { category: product.category } }">
-              All {{ product.category }}
-            </router-link>
+            <div class="product-breadcrumbs">
+              <router-link class="text-button product-category" :to="{ path: '/products', query: { category: product.category } }">
+                All {{ product.category }}
+              </router-link>
+              <template v-if="collectionEntry">
+                <span class="crumb-sep" aria-hidden="true">/</span>
+                <router-link class="text-button" :to="'/collections/' + collectionEntry.slug">
+                  {{ collectionEntry.name }}
+                </router-link>
+              </template>
+              <span v-if="product.sku" class="product-sku">{{ product.sku }}</span>
+            </div>
+
             <h1 class="product-detail-title">{{ product.name }}</h1>
 
             <div class="product-price-stock">
               <p class="product-detail-price">{{ formatPrice(product.price) }}</p>
               <span class="stock-note" :class="{ 'out-of-stock': availableStock === 0 }">{{ stockLabel }}</span>
+            </div>
+
+            <div v-if="product.weight || product.modelNote" class="product-spec-strip">
+              <span v-if="product.weight">{{ product.weight }}</span>
+              <span v-if="product.modelNote">{{ product.modelNote }}</span>
             </div>
 
             <div class="product-options">
@@ -440,25 +538,29 @@ export default {
                   aria-haspopup="dialog"
                   @click="openSizeGuide($event)"
                 >
-                  Find your size
+                  Find your size &amp; measurements
                 </button>
               </fieldset>
 
-              <div class="option-group">
-                <label :for="'product-color-' + product.id">Colour</label>
-                <select
-                  :id="'product-color-' + product.id"
-                  v-model="selectedColor"
-                  class="option-select"
-                  :aria-describedby="'selected-variant-status-' + product.id"
-                >
-                  <option v-for="color in product.colors" :key="color" :value="color">
+              <fieldset class="option-group color-option-group" :aria-describedby="'selected-variant-status-' + product.id">
+                <legend>Colour: <span class="selected-color-label">{{ selectedColor }}</span></legend>
+                <div class="color-swatches">
+                  <button
+                    v-for="color in product.colors"
+                    :key="color"
+                    type="button"
+                    class="color-swatch-btn"
+                    :class="{ selected: selectedColor === color }"
+                    :aria-pressed="String(selectedColor === color)"
+                    @click="setSelectedColor(color)"
+                  >
+                    <span class="swatch-dot" :style="{ background: swatchHex(color) }" aria-hidden="true"></span>
                     {{ color }}
-                  </option>
-                </select>
-              </div>
+                  </button>
+                </div>
+              </fieldset>
 
-              <div v-if="availableStock > 0" class="option-group">
+              <div v-if="availableStock > 0" class="option-group quantity-option-group">
                 <label :for="'product-quantity-' + product.id">Quantity</label>
                 <select
                   :id="'product-quantity-' + product.id"
@@ -492,7 +594,6 @@ export default {
               </button>
 
               <heart-button :is-saved="isWishlisted" :label="wishlistLabel" @toggle="toggleWishlist"></heart-button>
-
             </div>
 
             <div class="secondary-actions">
@@ -519,22 +620,81 @@ export default {
             >
               <div class="size-guide-content">
                 <div class="size-guide-heading">
-                  <h2 id="size-guide-title">Size guide</h2>
+                  <h2 id="size-guide-title">Size guide &amp; fit</h2>
                   <button class="dialog-close" type="button" aria-label="Close size guide" @click="closeSizeGuide"><span class="cross" aria-hidden="true"></span></button>
                 </div>
                 <p>Start with your usual size. If you are between sizes or prefer a more relaxed drape, choose the next size up.</p>
-                <dl class="size-guide-notes">
-                  <div>
-                    <dt>Fitted layers</dt>
-                    <dd>Choose your usual size for a close, structured fit.</dd>
+
+                <div v-if="hasFitFinder" class="fit-finder">
+                  <h3>Find your fit</h3>
+                  <div class="fit-finder-inputs">
+                    <label>
+                      <span>Height (cm)</span>
+                      <input type="number" min="145" max="210" v-model.number="fitHeightCm" />
+                    </label>
+                    <label>
+                      <span>Weight (kg)</span>
+                      <input type="number" min="42" max="140" v-model.number="fitWeightKg" />
+                    </label>
                   </div>
+                  <div class="fit-pref-group" role="group" aria-label="Preferred fit">
+                    <button
+                      v-for="pref in ['close', 'standard', 'generous']"
+                      :key="pref"
+                      type="button"
+                      class="fit-pref-btn"
+                      :class="{ selected: fitPreference === pref }"
+                      :aria-pressed="String(fitPreference === pref)"
+                      @click="fitPreference = pref"
+                    >
+                      {{ pref === 'close' ? 'Close' : pref === 'generous' ? 'Generous' : 'Standard' }}
+                    </button>
+                  </div>
+                  <div v-if="fitRecommendation" class="fit-result" role="status" aria-live="polite">
+                    <p><strong>Suggested size: {{ fitRecommendation.size }}</strong> — {{ fitRecommendation.note }}</p>
+                    <button class="button" type="button" @click="applyRecommendedSize">
+                      Select size {{ fitRecommendation.size }}
+                    </button>
+                  </div>
+                </div>
+
+                <div v-if="measurementTable" class="measure-section">
+                  <div class="measure-header">
+                    <h3>Garment measurements</h3>
+                    <div class="unit-toggle" role="group" aria-label="Measurement unit">
+                      <button type="button" :class="{ selected: preferences.unit === 'cm' }" :aria-pressed="String(preferences.unit === 'cm')" @click="setMeasureUnit('cm')">cm</button>
+                      <button type="button" :class="{ selected: preferences.unit === 'in' }" :aria-pressed="String(preferences.unit === 'in')" @click="setMeasureUnit('in')">in</button>
+                    </div>
+                  </div>
+                  <div class="measure-table-wrap">
+                    <table class="measure-table">
+                      <thead>
+                        <tr>
+                          <th v-for="col in measurementTable.columns" :key="col" scope="col">{{ col }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          v-for="row in measurementTable.rows"
+                          :key="row.size"
+                          :class="{ 'is-selected': row.size === selectedSize }"
+                        >
+                          <td v-for="(val, idx) in row.values" :key="idx">{{ formatMeasure(val) }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <dl v-else class="size-guide-notes">
                   <div>
-                    <dt>Outerwear</dt>
-                    <dd>Allow room for a knit or base layer when choosing your size.</dd>
+                    <dt>Scale &amp; dimensions</dt>
+                    <dd>{{ product.modelNote || 'Sized for everyday proportion.' }}</dd>
                   </div>
                 </dl>
+
                 <p><strong>Available for this style:</strong> {{ product.sizes.join(', ') }}</p>
-                <button class="button" type="button" @click="closeSizeGuide">Done</button>
+                <button class="button button-outline" type="button" @click="closeSizeGuide">Done</button>
               </div>
             </dialog>
             </transition>
@@ -543,8 +703,29 @@ export default {
               <h2>Description</h2>
               <p>{{ product.details }}</p>
 
+              <div v-if="fitIndex > -1" class="fit-scale" aria-label="Silhouette fit scale">
+                <div class="fit-scale-header">
+                  <span>Silhouette</span>
+                  <strong>{{ product.fit }}</strong>
+                </div>
+                <ol class="fit-scale-track">
+                  <li
+                    v-for="(label, idx) in fitScale"
+                    :key="label"
+                    :class="{ 'is-active': idx === fitIndex }"
+                    :aria-current="idx === fitIndex ? 'true' : null"
+                  >
+                    <span>{{ label }}</span>
+                  </li>
+                </ol>
+              </div>
+
               <dl class="product-facts">
+                <div v-if="product.collection"><dt>Collection</dt><dd>{{ product.collection }}</dd></div>
+                <div v-if="product.fit"><dt>Silhouette</dt><dd>{{ product.fit }}</dd></div>
+                <div v-if="product.weight"><dt>Weight / Build</dt><dd>{{ product.weight }}</dd></div>
                 <div><dt>Material</dt><dd>{{ product.material }}</dd></div>
+                <div v-if="product.modelNote"><dt>Scale</dt><dd>{{ product.modelNote }}</dd></div>
                 <div><dt>Sizes</dt><dd>{{ product.sizes.join(', ') }}</dd></div>
                 <div><dt>Colours</dt><dd>{{ product.colors.join(', ') }}</dd></div>
               </dl>
@@ -664,6 +845,12 @@ export default {
             </div>
           </div>
         </div>
+
+        <recently-viewed
+          :products="styledWithProducts"
+          section-id="styled-with-title"
+          title="Styled with"
+        ></recently-viewed>
 
         <recently-viewed
           :products="relatedStyles"

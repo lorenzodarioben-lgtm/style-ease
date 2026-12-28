@@ -1,0 +1,444 @@
+.lookbook-head {
+  align-items: end;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  justify-content: space-between;
+  padding-bottom: clamp(24px, 3vw, 40px);
+}
+
+.lookbook-kicker {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.lookbook-intro {
+  color: var(--silver);
+  margin-top: 14px;
+  max-width: 58ch;
+}
+
+.lookbook-toolbar {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+  margin-bottom: clamp(32px, 5vw, 64px);
+  padding: 14px 0;
+}
+
+.lookbook-filters,
+.lookbook-jumps {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lookbook-pill {
+  border: 1px solid var(--line);
+  color: var(--silver);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  min-height: 36px;
+  padding: 0 12px;
+  transition:
+    background-color 0.35s var(--ease),
+    border-color 0.35s var(--ease),
+    color 0.35s var(--ease);
+}
+
+.lookbook-pill:hover {
+  background: rgb(255 255 255 / 10%);
+  border-color: var(--white);
+  color: var(--white);
+}
+
+.lookbook-pill.active {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--black);
+  font-weight: 600;
+}
+
+.lookbook-spreads {
+  display: grid;
+  gap: clamp(56px, 8vw, 120px);
+}
+
+.lookbook-spread {
+  align-items: start;
+  display: grid;
+  gap: clamp(24px, 3.6vw, 56px);
+  grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.88fr);
+}
+
+.lookbook-spread.is-portrait {
+  grid-template-columns: minmax(0, 0.96fr) minmax(300px, 1fr);
+}
+
+/* Interactive "The Cut" Colour-Peel Plate */
+.peel-stage {
+  --peel: 44%;
+  aspect-ratio: 4 / 3;
+  background: #141414;
+  border: 1px solid var(--line);
+  cursor: ew-resize;
+  overflow: hidden;
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.lookbook-spread.is-portrait .peel-stage {
+  aspect-ratio: 4 / 5;
+  max-height: 760px;
+}
+
+.peel-layer {
+  display: block;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.peel-layer img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  width: 100%;
+}
+
+.peel-colour {
+  clip-path: inset(0 calc(100% - var(--peel)) 0 0);
+  will-change: clip-path;
+}
+
+.peel-badge {
+  background: rgb(0 0 0 / 82%);
+  border: 1px solid rgb(255 255 255 / 22%);
+  color: var(--white);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  pointer-events: none;
+  position: absolute;
+  text-transform: uppercase;
+  top: 12px;
+  z-index: 2;
+}
+
+.peel-badge-left {
+  left: 12px;
+}
+
+.peel-badge-right {
+  right: 12px;
+}
+
+.peel-blade {
+  background: var(--white);
+  bottom: 0;
+  left: var(--peel);
+  position: absolute;
+  top: 0;
+  transform: translateX(-0.5px);
+  width: 1px;
+  z-index: 3;
+}
+
+.peel-handle {
+  align-items: center;
+  background: var(--black);
+  border: 1.5px solid var(--white);
+  bottom: 18px;
+  color: var(--white);
+  cursor: ew-resize;
+  display: flex;
+  font-size: 0.75rem;
+  font-weight: 700;
+  gap: 6px;
+  height: 40px;
+  justify-content: center;
+  left: 50%;
+  letter-spacing: 0.04em;
+  min-width: 44px;
+  position: absolute;
+  transform: translateX(-50%);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--ease);
+}
+
+.peel-handle:hover,
+.peel-handle:focus-visible,
+.peel-stage.is-dragging .peel-handle {
+  background: var(--white);
+  color: var(--black);
+  transform: translateX(-50%) scale(1.03);
+}
+
+/* Synchronized numbered garment pins */
+.garment-pin {
+  align-items: center;
+  background: rgb(0 0 0 / 86%);
+  border: 1.5px solid var(--white);
+  color: var(--white);
+  display: grid;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  height: 32px;
+  place-items: center;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.25s var(--ease);
+  width: 32px;
+  z-index: 4;
+}
+
+.garment-pin:hover,
+.garment-pin:focus-visible,
+.garment-pin.is-active {
+  background: var(--white);
+  color: var(--black);
+  transform: translate(-50%, -50%) scale(1.08);
+  z-index: 5;
+}
+
+.garment-pin.is-active::after {
+  border: 1px solid var(--white);
+  content: '';
+  inset: -6px;
+  pointer-events: none;
+  position: absolute;
+}
+
+/* Look breakdown rail */
+.lookbook-rail {
+  display: grid;
+  gap: 20px;
+}
+
+.lookbook-rail-head {
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  padding-bottom: 18px;
+}
+
+.lookbook-meta-row {
+  align-items: baseline;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.lookbook-num {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lookbook-rail-head h2,
+.lookbook-spread-title {
+  font-family: var(--font-avant);
+  font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.lookbook-caption {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.look-items {
+  display: grid;
+}
+
+.look-item-row {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 28px 48px minmax(0, 1fr) auto;
+  padding: 12px 6px;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.look-item-row.is-active {
+  background: var(--ink);
+  border-bottom-color: var(--white);
+}
+
+.look-item-num {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.look-item-row.is-active .look-item-num {
+  color: var(--white);
+}
+
+.look-item-thumb {
+  aspect-ratio: 4 / 5;
+  background: #141414;
+  object-fit: cover;
+  width: 48px;
+}
+
+.look-item-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.look-item-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.look-item-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.look-item-note {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.look-item-price {
+  align-items: center;
+  color: var(--silver);
+  display: flex;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.look-item-controls {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.look-size-select {
+  font-size: 0.8125rem;
+  min-height: 36px;
+  padding: 4px 28px 4px 10px;
+  width: auto;
+}
+
+.look-add-one {
+  border: 1px solid var(--edge);
+  color: var(--white);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 10px;
+  transition:
+    background-color 0.35s var(--ease),
+    border-color 0.35s var(--ease),
+    color 0.35s var(--ease);
+}
+
+.look-add-one:hover:not(:disabled) {
+  background: rgb(255 255 255 / 12%);
+  border-color: var(--white);
+  color: var(--white);
+}
+
+.look-sold-out {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.look-summary {
+  display: grid;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.look-total-row {
+  align-items: baseline;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.look-total-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.look-total-value {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.look-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.look-add-all {
+  flex: 1 1 220px;
+}
+
+@media (max-width: 960px) {
+  .lookbook-spread,
+  .lookbook-spread.is-portrait {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .garment-pin {
+    font-size: 0.6875rem;
+    height: 26px;
+    width: 26px;
+  }
+
+  .peel-handle {
+    bottom: 12px;
+    height: 36px;
+  }
+
+  .look-item-row {
+    grid-template-columns: 24px 42px minmax(0, 1fr);
+  }
+
+  .look-item-controls {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+}

@@ -79,7 +79,12 @@ test('has no automated accessibility violations on primary routes and navigation
   var routes = [
     '/',
     '/#/products',
+    '/#/collections',
+    '/#/collections/tailoring',
+    '/#/lookbook',
+    '/#/archive',
     '/#/product/1',
+    '/#/product/25',
     '/#/cart',
     '/#/compare',
     '/#/wishlist',
@@ -123,8 +128,24 @@ test('renders an accessible not-found recovery route without changing product no
 test('keeps every page within the viewport, from small phones to wide screens', async ({
   page
 }) => {
+  test.slow();
+
   var widths = [320, 390, 768, 1024, 1440, 1920];
-  var routes = ['', 'products', 'product/1', 'product/19', 'cart', 'compare', 'checkout', 'orders'];
+  var routes = [
+    '',
+    'products',
+    'collections',
+    'collections/tailoring',
+    'lookbook',
+    'archive',
+    'product/1',
+    'product/19',
+    'product/25',
+    'cart',
+    'compare',
+    'checkout',
+    'orders'
+  ];
 
   for (var width of widths) {
     await page.setViewportSize({ width: width, height: 850 });
@@ -203,4 +224,31 @@ test('supports keyboard navigation through search suggestions and opened filters
 
   await page.getByRole('button', { name: 'Category filter' }).click();
   await expect(page.getByRole('button', { name: 'Tops' })).toBeFocused();
+});
+
+test('supports seamless lookbook peel on home, catalogue globe mode, spatial archive and command palette', async ({
+  page
+}) => {
+  await page.goto('/');
+  var homeSlider = page.getByRole('slider', { name: /Peel monochrome to colour for Look 01/ });
+  await homeSlider.scrollIntoViewIfNeeded();
+  await homeSlider.focus();
+  await homeSlider.press('End');
+  await expect(homeSlider).toHaveAttribute('aria-valuenow', '100');
+
+  await page.getByRole('button', { name: 'Add Full Look to Bag' }).first().click();
+  await expect(page.getByRole('dialog', { name: /Shopping Bag/i })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.goto('/#/products');
+  await page.getByRole('button', { name: 'Gallery', exact: true }).click();
+  await expect(page).toHaveURL(/view=globe/);
+  await expect(page.getByRole('heading', { name: 'Gallery View' })).toBeVisible();
+
+  await page.keyboard.press('Control+k');
+  var paletteInput = page.getByLabel('Search garments, collections or pages');
+  await expect(paletteInput).toBeVisible();
+  await paletteInput.fill('The Archive');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'The Archive' })).toBeVisible();
 });

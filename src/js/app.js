@@ -1,4 +1,6 @@
 import AppHeader from './components/app-header.js';
+import BagDrawer from './components/bag-drawer.js';
+import CommandPalette from './components/command-palette.js';
 import SiteFooter from './components/site-footer.js';
 import Toast from './components/toast.js';
 import { createStorefrontStore } from './store/storefront.js';
@@ -11,9 +13,11 @@ import {
 import {
   calculateCartQuantity,
   clearReviews,
+  createCartItem,
   getCartItemVariantKey
 } from './utils/catalog-utils.js';
 import { createCatalogueQuery, readCatalogueQuery } from './utils/catalogue-state.js';
+import { playConfirm } from './utils/sound.js';
 import { retryFailedRoute, routeRecoveryState } from './router.js';
 
 const ADDED_TOAST_DURATION_MS = 4500;
@@ -22,6 +26,8 @@ export default {
   name: 'App',
   components: {
     AppHeader,
+    BagDrawer,
+    CommandPalette,
     SiteFooter,
     Toast
   },
@@ -32,6 +38,8 @@ export default {
     });
 
     return {
+      isBagDrawerOpen: false,
+      isCommandPaletteOpen: false,
       routeRecovery: routeRecoveryState,
       store: store,
       storeSubscription: unsubscribe
@@ -73,6 +81,8 @@ export default {
         return;
       }
 
+      playConfirm();
+
       if (this.$refs.toast && typeof this.$refs.toast.show === 'function') {
         this.$refs.toast.show(product.name + ' added to your bag.', {
           actionLabel: 'View bag',
@@ -80,6 +90,29 @@ export default {
           onAction: this.goToCart
         });
       }
+    },
+    addLookToCart: function (payload) {
+      var items = payload && Array.isArray(payload.items) ? payload.items : [];
+      var added = 0;
+
+      items.forEach(
+        function (item) {
+          if (this.store.addCartItem(item)) {
+            added += 1;
+          }
+        }.bind(this)
+      );
+
+      if (!added) {
+        if (this.$refs.toast && typeof this.$refs.toast.show === 'function') {
+          this.$refs.toast.show('No remaining pieces from this look could be added to your bag.');
+        }
+        return 0;
+      }
+
+      playConfirm();
+      this.openBagDrawer();
+      return added;
     },
     addToWishlist: function (product) {
       this.store.addWishlistItem(product);
@@ -133,9 +166,126 @@ export default {
       }
     },
     goToCart: function () {
+      this.isBagDrawerOpen = false;
+
       if (this.$route.path !== '/cart') {
         this.$router.push('/cart');
       }
+    },
+    goToCheckoutFromDrawer: function () {
+      this.isBagDrawerOpen = false;
+
+      if (this.$route.path !== '/checkout') {
+        this.$router.push('/checkout');
+      }
+    },
+    openBagDrawer: function () {
+      if (this.$route.path === '/cart') {
+        return;
+      }
+
+      if (this.$refs && this.$refs.toast && typeof this.$refs.toast.dismiss === 'function') {
+        this.$refs.toast.dismiss();
+      }
+
+      this.isBagDrawerOpen = true;
+    },
+    closeBagDrawer: function () {
+      this.isBagDrawerOpen = false;
+    },
+    openCommandPalette: function () {
+      this.isBagDrawerOpen = false;
+      this.isCommandPaletteOpen = true;
+    },
+    closeCommandPalette: function () {
+      this.isCommandPaletteOpen = false;
+    },
+    openBagDrawerFromPalette: function () {
+      this.isCommandPaletteOpen = false;
+      this.openBagDrawer();
+    },
+    applyPromoCode: function (code) {
+      this.store.setPromoCode(code);
+    },
+    setShippingMethod: function (method) {
+      this.store.setShippingMethod(method);
+    },
+    setPackagingOption: function (option) {
+      this.store.setPackagingOption(option);
+    },
+    setGiftNote: function (note) {
+      this.store.setGiftNote(note);
+    },
+    moveAllWishlistToCart: function () {
+      var moved = 0;
+
+      this.store.state.wishlist.slice().forEach(
+        function (item) {
+          if (this.store.addCartItem(item)) {
+            this.store.removeWishlistItem(item);
+            moved += 1;
+          }
+        }.bind(this)
+      );
+
+      if (this.$refs.toast && typeof this.$refs.toast.show === 'function') {
+        this.$refs.toast.show(
+          moved
+            ? moved + (moved === 1 ? ' style moved' : ' styles moved') + ' to your bag.'
+            : 'No saved styles could be added to your bag.',
+          moved
+            ? {
+                actionLabel: 'View bag',
+                duration: ADDED_TOAST_DURATION_MS,
+                onAction: this.openBagDrawer
+              }
+            : undefined
+        );
+      }
+
+      return moved;
+    },
+    reorderOrder: function (order) {
+      if (!order || !Array.isArray(order.items)) {
+        return 0;
+      }
+
+      var added = 0;
+
+      order.items.forEach(
+        function (item) {
+          var cartItem = createCartItem(item, item.selectedSize, item.selectedColor, item.quantity);
+
+          if (cartItem && this.store.addCartItem(cartItem)) {
+            added += 1;
+          }
+        }.bind(this)
+      );
+
+      if (this.$refs.toast && typeof this.$refs.toast.show === 'function') {
+        this.$refs.toast.show(
+          added
+            ? 'Added ' +
+                added +
+                (added === 1 ? ' line' : ' lines') +
+                ' from ' +
+                order.id +
+                ' to your bag.'
+            : 'Those styles are currently unavailable in demo stock.',
+          added
+            ? {
+                actionLabel: 'View bag',
+                duration: ADDED_TOAST_DURATION_MS,
+                onAction: this.openBagDrawer
+              }
+            : undefined
+        );
+      }
+
+      return added;
+    },
+    updateCartVariant: function (index, size, color) {
+      this.store.updateCartItemVariant(index, size, color);
     },
     performSearch: function () {
       this.store.setSearchQuery(this.store.state.searchInput);
@@ -260,6 +410,10 @@ export default {
     }
   },
   watch: {
+    '$route.fullPath': function () {
+      this.isBagDrawerOpen = false;
+      this.isCommandPaletteOpen = false;
+    },
     '$route.query.q': function (query) {
       this.syncSearchQueryFromRoute(query);
     }
@@ -273,9 +427,32 @@ export default {
         :comparison-count="comparisonCount"
         :search-value="store.state.searchInput"
         :wishlist-count="wishlistCount"
-        @open-cart="goToCart"
+        @open-cart="openBagDrawer"
+        @open-command-palette="openCommandPalette"
         @submit-search="performSearch"
         @update-search-input="updateSearchInput"
+      />
+
+      <command-palette
+        :cart-count="cartCount"
+        :is-open="isCommandPaletteOpen"
+        @close="closeCommandPalette"
+        @open="openCommandPalette"
+        @open-cart="openBagDrawerFromPalette"
+      />
+
+      <bag-drawer
+        :cart="store.state.cart"
+        :is-open="isBagDrawerOpen"
+        :promo-code="store.state.promoCode"
+        @add-to-cart="addToCart"
+        @close="closeBagDrawer"
+        @go-to-cart="goToCart"
+        @go-to-checkout="goToCheckoutFromDrawer"
+        @remove-from-cart="removeFromCart"
+        @save-cart-item-for-later="saveCartItemForLater"
+        @update-cart-quantity="updateCartQuantity"
+        @update-cart-variant="updateCartVariant"
       />
 
       <toast ref="toast"></toast>
@@ -292,21 +469,33 @@ export default {
             :is="Component"
             :cart="store.state.cart"
             :comparison="store.state.comparison"
+            :gift-note="store.state.giftNote"
             :orders="store.state.orders"
+            :packaging-option="store.state.packagingOption"
+            :promo-code="store.state.promoCode"
             :recently-viewed="store.state.recentlyViewed"
             :search-query="store.state.searchQuery"
+            :shipping-method="store.state.shippingMethod"
             :wishlist="store.state.wishlist"
+            @add-look-to-cart="addLookToCart"
             @add-to-cart="addToCart"
             @add-to-wishlist="addToWishlist"
+            @apply-promo="applyPromoCode"
             @clear-cart="clearCart"
             @clear-demo-data="clearDemoData"
             @complete-order="completeOrder"
-            @toggle-comparison="toggleComparison"
+            @move-all-wishlist-to-cart="moveAllWishlistToCart"
+            @move-wishlist-item-to-cart="moveWishlistItemToCart"
             @remove-from-cart="removeFromCart"
             @remove-from-wishlist="removeFromWishlist"
-            @move-wishlist-item-to-cart="moveWishlistItemToCart"
+            @reorder-order="reorderOrder"
             @save-cart-item-for-later="saveCartItemForLater"
+            @set-gift-note="setGiftNote"
+            @set-packaging="setPackagingOption"
+            @set-shipping="setShippingMethod"
+            @toggle-comparison="toggleComparison"
             @update-cart-quantity="updateCartQuantity"
+            @update-cart-variant="updateCartVariant"
             @view-product="recordRecentlyViewed"
           />
         </router-view>

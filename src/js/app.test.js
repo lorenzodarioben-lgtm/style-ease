@@ -218,7 +218,7 @@ describe('root app state methods', function () {
           category: 'Tops,Jackets',
           color: 'Black',
           page: '3',
-          price: 'Over $200',
+          price: 'Over $300',
           size: 'M,L',
           sort: 'price-desc'
         }
@@ -233,7 +233,7 @@ describe('root app state methods', function () {
       query: {
         category: 'Tops,Jackets',
         color: 'Black',
-        price: 'Over $200',
+        price: 'Over $300',
         q: 'jacket',
         size: 'M,L',
         sort: 'price-desc'

@@ -8,7 +8,7 @@ export default {
   components: {
     ProductImage
   },
-  emits: ['move-wishlist-item-to-cart', 'remove-from-wishlist'],
+  emits: ['move-all-wishlist-to-cart', 'move-wishlist-item-to-cart', 'remove-from-wishlist'],
   props: {
     wishlist: {
       type: Array,
@@ -17,9 +17,24 @@ export default {
       }
     }
   },
+  computed: {
+    availableCount: function () {
+      return this.wishlist.filter(function (product) {
+        return product && product.stock > 0;
+      }).length;
+    },
+    savedTotal: function () {
+      return this.wishlist.reduce(function (sum, product) {
+        return sum + (Number(product && product.price) || 0);
+      }, 0);
+    }
+  },
   methods: {
     formatPrice: function (price) {
       return formatPrice(price);
+    },
+    moveAllToBag: function () {
+      this.$emit('move-all-wishlist-to-cart');
     },
     moveToBag: function (product) {
       this.$emit('move-wishlist-item-to-cart', product);
@@ -41,7 +56,20 @@ export default {
       <h1 class="page-title">Wishlist</h1>
 
       <section v-if="wishlist.length" aria-labelledby="wishlist-title">
-        <p id="wishlist-title" class="wishlist-intro">{{ wishlist.length }} saved style{{ wishlist.length === 1 ? '' : 's' }}</p>
+        <div class="wishlist-toolbar">
+          <p id="wishlist-title" class="wishlist-intro">
+            {{ wishlist.length }} saved style{{ wishlist.length === 1 ? '' : 's' }} · {{ formatPrice(savedTotal) }}
+          </p>
+          <button
+            v-if="availableCount > 1"
+            type="button"
+            class="button button-outline"
+            @click="moveAllToBag"
+          >
+            Move all available to bag ({{ availableCount }})
+          </button>
+        </div>
+
         <transition-group tag="div" name="shuffle" class="product-grid">
           <article v-for="product in wishlist" :key="wishlistItemKey(product)" class="product-item wishlist-card" data-card>
             <router-link :to="'/product/' + product.id" :aria-label="'View ' + product.name">

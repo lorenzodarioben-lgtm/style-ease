@@ -281,7 +281,7 @@ export default {
       </picture>
       <picture v-if="isColourRequested && colourSources" ref="colourPhoto" class="photo-colour" aria-hidden="true">
         <source type="image/avif" :srcset="colourSources.avif">
-        <img :src="colourSources.webp" alt="" decoding="async" width="720" height="900" @load="isColourReady = true">
+        <img :src="colourSources.webp" alt="" decoding="async" :width="width" :height="height" @load="isColourReady = true">
       </picture>
     </span>
   `

@@ -33,6 +33,31 @@
   color: var(--muted);
 }
 
+.cart-variant-editors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 10px 0;
+}
+
+.variant-inline-select {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+}
+
+.variant-inline-select span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.variant-inline-select select {
+  font-size: 0.875rem;
+  min-height: 36px;
+  padding: 4px 30px 4px 10px;
+  width: auto;
+}
+
 .cart-item-info .cart-item-availability {
   font-size: 0.875rem;
   margin-top: 8px;
@@ -120,6 +145,124 @@
 
 .summary-total dt {
   color: var(--white);
+}
+
+.summary-threshold {
+  margin-bottom: 20px;
+}
+
+.summary-threshold p {
+  color: var(--silver);
+  font-size: 0.875rem;
+  margin-bottom: 8px;
+}
+
+.promo-form {
+  border-top: 1px solid var(--line);
+  margin: 18px 0;
+  padding-top: 16px;
+}
+
+.promo-form label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.promo-input-row {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.promo-input-row input {
+  min-height: 44px;
+  text-transform: uppercase;
+}
+
+.promo-apply-btn {
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.promo-hints {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  gap: 6px 8px;
+  margin-top: 10px;
+}
+
+.promo-hint-chip {
+  border: 1px solid var(--line);
+  color: var(--silver);
+  font-size: 0.75rem;
+  min-height: 26px;
+  padding: 0 8px;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.promo-hint-chip:hover {
+  border-color: var(--white);
+  color: var(--white);
+}
+
+.promo-feedback {
+  color: var(--silver);
+  font-size: 0.875rem;
+  margin-top: 8px;
+}
+
+.choice-section {
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding-top: 24px;
+}
+
+.choice-section h3 {
+  font-size: 1rem;
+  margin-bottom: 14px;
+}
+
+.choice-list {
+  display: grid;
+  gap: 10px;
+}
+
+.choice-card {
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  text-align: left;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.choice-card:hover {
+  border-color: var(--edge);
+}
+
+.choice-card.selected {
+  background: var(--ink);
+  border-color: var(--white);
+}
+
+.choice-card-title {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.choice-card-sub {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .checkout-btn {
@@ -303,6 +446,22 @@
   margin: 12px 12px 0 0;
 }
 
+.wishlist-toolbar,
+.comparison-toolbar {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.wishlist-toolbar .wishlist-intro,
+.comparison-toolbar p {
+  color: var(--muted);
+  margin-top: 0;
+}
+
 .wishlist-intro,
 .order-history-note {
   margin-top: 16px;
@@ -381,7 +540,12 @@
 }
 
 .comparison-table th:first-child {
-  width: 120px;
+  width: 140px;
+}
+
+.comparison-table tr.is-different th[scope='row'] {
+  color: var(--white);
+  font-weight: 600;
 }
 
 .order-history {
@@ -453,8 +617,54 @@
   padding: 10px 0;
 }
 
-.print-receipt {
+.order-timeline {
+  border-top: 1px solid var(--line);
+  margin: 18px 0;
+  padding-top: 14px;
+}
+
+.timeline-caption {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  margin-bottom: 10px;
+}
+
+.order-timeline ol {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.order-timeline li {
+  border-top: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  padding-top: 8px;
+}
+
+.order-timeline li.complete,
+.order-timeline li.active {
+  border-top-color: var(--white);
+  color: var(--white);
+}
+
+.order-timeline li.active {
+  font-weight: 600;
+}
+
+.receipt-breakdown {
+  margin: 18px 0;
+}
+
+.receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 20px;
+}
+
+.print-receipt {
+  margin-top: 0;
 }
 
 .clear-demo-data {
@@ -474,7 +684,16 @@
 
 .clear-demo-data .form-error .button {
   border-color: var(--black);
+  color: var(--black);
   margin-right: 8px;
+}
+
+@media (hover: hover) {
+  .clear-demo-data .form-error .button:not(:disabled):hover {
+    background: var(--black);
+    border-color: var(--black);
+    color: var(--white);
+  }
 }
 
 @media (max-width: 1000px) {
@@ -540,7 +759,9 @@
   body.printing-receipt .clear-demo-data,
   body.printing-receipt .order-receipt:not(.is-printing),
   body.printing-receipt .is-printing summary,
-  body.printing-receipt .print-receipt {
+  body.printing-receipt .print-receipt,
+  body.printing-receipt .reorder-receipt,
+  body.printing-receipt .order-timeline {
     display: none !important;
   }
 }

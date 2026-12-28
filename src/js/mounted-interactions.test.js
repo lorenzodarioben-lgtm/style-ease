@@ -183,7 +183,7 @@ describe('mounted storefront interactions', function () {
     var selectedColor = product.colors[product.colors.length - 1];
 
     await wrapper.get('.size-buttons button:last-child').trigger('click');
-    await wrapper.get('#product-color-' + product.id).setValue(selectedColor);
+    await wrapper.get('.color-swatches button:last-child').trigger('click');
     await wrapper.get('.add-to-cart-detail').trigger('click');
     expect(wrapper.emitted('add-to-cart')[0][0]).toMatchObject({
       id: product.id,

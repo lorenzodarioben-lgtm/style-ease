@@ -27,8 +27,103 @@ export default {
   },
   data: function () {
     return {
+      differencesOnly: false,
       quickShopProduct: null
     };
+  },
+  computed: {
+    specRows: function () {
+      var list = this.comparison;
+      var self = this;
+      var definitions = [
+        {
+          key: 'price',
+          label: 'Price',
+          value: function (p) {
+            return self.formatPrice(p.price);
+          }
+        },
+        {
+          key: 'category',
+          label: 'Category',
+          value: function (p) {
+            return p.category;
+          }
+        },
+        {
+          key: 'collection',
+          label: 'Capsule',
+          value: function (p) {
+            return p.collection || 'Core';
+          }
+        },
+        {
+          key: 'fit',
+          label: 'Silhouette',
+          value: function (p) {
+            return p.fit || 'Regular';
+          }
+        },
+        {
+          key: 'weight',
+          label: 'Weight / Build',
+          value: function (p) {
+            return p.weight || p.material;
+          }
+        },
+        {
+          key: 'material',
+          label: 'Material',
+          value: function (p) {
+            return p.material;
+          }
+        },
+        {
+          key: 'scale',
+          label: 'Scale',
+          value: function (p) {
+            return p.modelNote || 'Standard proportion';
+          }
+        },
+        {
+          key: 'sizes',
+          label: 'Sizes',
+          value: function (p) {
+            return p.sizes.join(', ');
+          }
+        },
+        {
+          key: 'colors',
+          label: 'Colours',
+          value: function (p) {
+            return p.colors.join(', ');
+          }
+        },
+        {
+          key: 'stock',
+          label: 'Demo stock',
+          value: function (p) {
+            return self.getStockLabel(p);
+          }
+        }
+      ];
+
+      return definitions
+        .map(function (row) {
+          var values = list.map(row.value);
+          var differs = new Set(values).size > 1;
+
+          return {
+            differs: differs,
+            key: row.key,
+            label: row.label,
+            values: values
+          };
+        })
+        .filter(function (row) {
+          return !self.differencesOnly || list.length < 2 || row.differs;
+        });
+    }
   },
   methods: {
     closeDialog: closeDialog,
@@ -56,7 +151,19 @@ export default {
       <h1 class="page-title">Compare Styles</h1>
 
       <section v-if="comparison.length" class="comparison-workspace" aria-labelledby="comparison-title">
-        <p id="comparison-title">Compare up to three saved styles side by side.</p>
+        <div class="comparison-toolbar">
+          <p id="comparison-title">Compare up to three saved styles side by side.</p>
+          <button
+            v-if="comparison.length > 1"
+            type="button"
+            class="text-button"
+            :aria-pressed="String(differencesOnly)"
+            @click="differencesOnly = !differencesOnly"
+          >
+            {{ differencesOnly ? 'Showing differences only' : 'Show differences only' }}
+          </button>
+        </div>
+
         <transition-group tag="div" name="shuffle" class="comparison-products">
           <article v-for="product in comparison" :key="product.id" class="comparison-product">
             <router-link :to="'/product/' + product.id" :aria-label="'View ' + product.name + ' details'">
@@ -85,12 +192,10 @@ export default {
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Price</th><td v-for="product in comparison" :key="'price-' + product.id">{{ formatPrice(product.price) }}</td></tr>
-              <tr><th scope="row">Category</th><td v-for="product in comparison" :key="'category-' + product.id">{{ product.category }}</td></tr>
-              <tr><th scope="row">Material</th><td v-for="product in comparison" :key="'material-' + product.id">{{ product.material }}</td></tr>
-              <tr><th scope="row">Sizes</th><td v-for="product in comparison" :key="'sizes-' + product.id">{{ product.sizes.join(', ') }}</td></tr>
-              <tr><th scope="row">Colours</th><td v-for="product in comparison" :key="'colors-' + product.id">{{ product.colors.join(', ') }}</td></tr>
-              <tr><th scope="row">Demo stock</th><td v-for="product in comparison" :key="'stock-' + product.id">{{ getStockLabel(product) }}</td></tr>
+              <tr v-for="row in specRows" :key="row.key" :class="{ 'is-different': comparison.length > 1 && row.differs }">
+                <th scope="row">{{ row.label }}</th>
+                <td v-for="(val, idx) in row.values" :key="row.key + '-' + comparison[idx].id">{{ val }}</td>
+              </tr>
             </tbody>
           </table>
         </div>

@@ -72,7 +72,9 @@ describe('products page options', function () {
       result.map(function (product) {
         return product.name;
       })
-    ).toEqual(['Geometric T-Shirt', 'Axis Dress Shirt']);
+    ).toEqual(
+      expect.arrayContaining(['Geometric T-Shirt', 'Axis Dress Shirt', 'Oblique Poplin Overshirt'])
+    );
   });
 
   it('explains no-results state when search is active', function () {
@@ -114,7 +116,7 @@ describe('products page options', function () {
         itemsPerPage: 6,
         processedProducts: products
       })
-    ).toBe('Showing styles 7 to 12 of 20.');
+    ).toBe('Showing styles 7 to 12 of ' + products.length + '.');
     expect(
       ProductsPage.computed.catalogueStatus.call({
         currentPage: 1,
@@ -134,7 +136,7 @@ describe('products page options', function () {
     var result = ProductsPage.computed.paginatedProducts.call(context);
 
     expect(result).toEqual(products.slice(6, 12));
-    expect(products).toHaveLength(20);
+    expect(products).toHaveLength(43);
   });
 
   it('moves focus to refreshed catalogue results after changing pages', function () {

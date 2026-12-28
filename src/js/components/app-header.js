@@ -1,5 +1,13 @@
 import { products } from '../data/catalog.js';
 import { createEmptyFilters, filterProducts, formatPrice } from '../utils/catalog-utils.js';
+import {
+  CURRENCIES,
+  setCurrency,
+  setMeasurementUnit,
+  setSoundEnabled,
+  userPreferences
+} from '../utils/commerce.js';
+import { playTick } from '../utils/sound.js';
 
 export default {
   name: 'AppHeader',
@@ -21,12 +29,14 @@ export default {
       default: 0
     }
   },
-  emits: ['open-cart', 'submit-search', 'update-search-input'],
+  emits: ['open-cart', 'open-command-palette', 'submit-search', 'update-search-input'],
   data: function () {
     return {
+      currencies: Object.keys(CURRENCIES),
       isMenuOpen: false,
       isSearchFieldOpen: false,
-      isSearchSuggestionsOpen: false
+      isSearchSuggestionsOpen: false,
+      preferences: userPreferences
     };
   },
   computed: {
@@ -186,6 +196,27 @@ export default {
     formatPrice: function (price) {
       return formatPrice(price);
     },
+    chooseCurrency: function (code) {
+      setCurrency(code);
+    },
+    chooseUnit: function (unit) {
+      setMeasurementUnit(unit);
+    },
+    chooseSound: function (enabled) {
+      var next = setSoundEnabled(enabled);
+
+      if (next) {
+        playTick(1.1);
+      }
+    },
+    openCommandPalette: function () {
+      this.closeMenu();
+      playTick(1.1);
+      this.$emit('open-command-palette');
+    },
+    suggestionThumb: function (product) {
+      return import.meta.env.BASE_URL + product.image + '-480.webp';
+    },
     openCart: function () {
       this.$emit('open-cart');
     },
@@ -252,31 +283,103 @@ export default {
                 </router-link>
               </li>
               <li :style="{ '--i': 2 }">
+                <router-link to="/collections" :aria-current="$route.path.indexOf('/collections') === 0 ? 'page' : null" @click="closeMenu">
+                  Collections
+                </router-link>
+              </li>
+              <li :style="{ '--i': 3 }">
+                <router-link to="/lookbook" :aria-current="isCurrentRoute('/lookbook') ? 'page' : null" @click="closeMenu">
+                  Lookbook
+                </router-link>
+              </li>
+              <li :style="{ '--i': 4 }">
+                <router-link to="/archive" :aria-current="isCurrentRoute('/archive') ? 'page' : null" @click="closeMenu">
+                  Archive
+                </router-link>
+              </li>
+              <li :style="{ '--i': 5 }">
                 <router-link to="/wishlist" :aria-current="isCurrentRoute('/wishlist') ? 'page' : null" @click="closeMenu">
                   Wishlist <span v-if="wishlistCount" class="menu-count">{{ wishlistCount }}</span>
                 </router-link>
               </li>
-              <li :style="{ '--i': 3 }">
+              <li :style="{ '--i': 6 }">
                 <router-link to="/compare" :aria-current="isCurrentRoute('/compare') ? 'page' : null" :aria-label="comparisonLinkLabel" @click="closeMenu">
                   Compare <span v-if="comparisonCount" class="menu-count" aria-hidden="true" :data-count="comparisonCount"></span>
                 </router-link>
               </li>
-              <li :style="{ '--i': 4 }">
+              <li :style="{ '--i': 7 }">
                 <router-link to="/orders" :aria-current="isCurrentRoute('/orders') ? 'page' : null" @click="closeMenu">
                   Receipts
                 </router-link>
               </li>
-              <li :style="{ '--i': 5 }">
+              <li :style="{ '--i': 8 }">
                 <router-link to="/cart" :aria-current="isCurrentRoute('/cart') ? 'page' : null" @click="closeMenu">
                   Bag
                 </router-link>
               </li>
             </ul>
+            <div class="menu-preferences">
+              <div class="pref-row">
+                <button type="button" class="button button-outline menu-index-btn" @click="openCommandPalette">
+                  Quick Find
+                </button>
+              </div>
+              <div class="pref-row" role="group" aria-label="Display currency">
+                <span class="pref-label">Currency</span>
+                <div class="pref-pills">
+                  <button
+                    v-for="code in currencies"
+                    :key="code"
+                    type="button"
+                    :class="{ active: preferences.currency === code }"
+                    :aria-pressed="String(preferences.currency === code)"
+                    @click="chooseCurrency(code)"
+                  >{{ code }}</button>
+                </div>
+              </div>
+              <div class="pref-row" role="group" aria-label="Measurement units">
+                <span class="pref-label">Units</span>
+                <div class="pref-pills">
+                  <button
+                    type="button"
+                    :class="{ active: preferences.unit === 'cm' }"
+                    :aria-pressed="String(preferences.unit === 'cm')"
+                    @click="chooseUnit('cm')"
+                  >cm</button>
+                  <button
+                    type="button"
+                    :class="{ active: preferences.unit === 'in' }"
+                    :aria-pressed="String(preferences.unit === 'in')"
+                    @click="chooseUnit('in')"
+                  >in</button>
+                </div>
+              </div>
+              <div class="pref-row" role="group" aria-label="Atelier sound effects">
+                <span class="pref-label">Sound</span>
+                <div class="pref-pills">
+                  <button
+                    type="button"
+                    :class="{ active: !preferences.sound }"
+                    :aria-pressed="String(!preferences.sound)"
+                    @click="chooseSound(false)"
+                  >Off</button>
+                  <button
+                    type="button"
+                    :class="{ active: preferences.sound }"
+                    :aria-pressed="String(preferences.sound)"
+                    @click="chooseSound(true)"
+                  >On</button>
+                </div>
+              </div>
+            </div>
           </nav>
         </transition>
 
         <router-link to="/" class="wordmark">Style Ease</router-link>
         <router-link to="/products" class="header-link" :aria-current="isCurrentRoute('/products') ? 'page' : null">Shop</router-link>
+        <router-link to="/collections" class="header-link" :aria-current="$route.path.indexOf('/collections') === 0 ? 'page' : null">Collections</router-link>
+        <router-link to="/lookbook" class="header-link header-link-extra" :aria-current="isCurrentRoute('/lookbook') ? 'page' : null">Lookbook</router-link>
+        <router-link to="/archive" class="header-link header-link-extra" :aria-current="isCurrentRoute('/archive') ? 'page' : null">Archive</router-link>
         <router-link to="/wishlist" class="header-link" :aria-current="isCurrentRoute('/wishlist') ? 'page' : null" :aria-label="wishlistLinkLabel">
           Wishlist <span class="header-count" aria-hidden="true"><transition name="count"><span v-if="wishlistCount" :key="wishlistCount">{{ wishlistCount }}</span></transition></span>
         </router-link>
@@ -332,7 +435,18 @@ export default {
                 @keydown.escape.prevent="focusSearchInput"
                 @keydown.up.prevent="focusSuggestion(index - 1)"
               >
-                <span>{{ product.name }}</span>
+                <img
+                  class="suggestion-thumb"
+                  :src="suggestionThumb(product)"
+                  alt=""
+                  width="36"
+                  height="45"
+                  loading="lazy"
+                />
+                <span class="suggestion-copy">
+                  <span class="suggestion-name">{{ product.name }}</span>
+                  <span class="suggestion-meta">{{ product.category }} · {{ product.collection }}</span>
+                </span>
                 <strong>{{ formatPrice(product.price) }}</strong>
               </router-link>
             </li>
@@ -350,6 +464,14 @@ export default {
             <circle cx="11" cy="11" r="7"></circle>
             <line x1="21" y1="21" x2="16" y2="16"></line>
           </svg>
+        </button>
+
+        <button
+          class="palette-trigger"
+          type="button"
+          @click="openCommandPalette"
+        >
+          Quick Find
         </button>
 
         <button class="shopping-bag" type="button" :aria-label="cartButtonLabel" @click="openCart">

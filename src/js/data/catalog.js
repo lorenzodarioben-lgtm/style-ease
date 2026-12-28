@@ -1,270 +1,858 @@
-const productStock = [8, 3, 6, 4, 12, 5, 2, 7, 9, 0, 4, 3, 6, 5, 8, 10, 4, 3, 1, 7];
+export const colorSwatches = {
+  Black: '#141414',
+  Bone: '#e8e3d9',
+  Blue: '#3b5775',
+  Charcoal: '#323437',
+  Espresso: '#3b2922',
+  Gray: '#7c8084',
+  Indigo: '#24344d',
+  Navy: '#1b2638',
+  Olive: '#434a3c',
+  Red: '#8b2626',
+  Slate: '#536270',
+  Stone: '#b7aea0',
+  White: '#f3f2ef'
+};
 
-export const products = [
+const rawProducts = [
   {
     id: 1,
+    sku: 'SE-03-001',
     name: 'Geometric T-Shirt',
     description: 'Modern angular design with bold patterns',
     price: 75.0,
-    details: 'The Geometric T-Shirt has clean lines and a bold print in premium cotton.',
+    details:
+      'Cut in heavyweight combed cotton with crisp dropped shoulders and a structured rib collar that holds its shape through repeated wear.',
     material: '100% Premium Cotton',
+    weight: '260 GSM Jersey',
+    fit: 'Relaxed',
+    collection: 'Utility',
+    modelNote: 'Model is 177 cm / 5\'10" and wears size M',
     sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
     colors: ['Black', 'White', 'Gray'],
-    category: 'Tops'
+    category: 'Tops',
+    stock: 8,
+    styledWith: [34, 40, 45, 9]
   },
   {
     id: 2,
+    sku: 'SE-01-002',
     name: 'Angular Jacket',
-    description: 'Asymmetrical and bold with geometric cuts',
+    description: 'Asymmetrical shearling-collared jacket with bold paneling',
     price: 220.0,
     details:
-      'The Angular Jacket combines structured design with functional elements. Features asymmetrical zippers and geometric paneling for a bold statement piece.',
+      'Combines structured outer paneling with functional storm hardware, asymmetric closure geometry and a warm textured collar for cold city transit.',
     material: 'Wool Blend',
+    weight: '460 GSM Brushed Wool',
+    fit: 'Relaxed',
+    collection: 'Tailoring',
+    modelNote: 'Model is 184 cm / 6\'0" and wears size L',
     sizes: ['S', 'M', 'L', 'XL'],
     colors: ['Black', 'Gray'],
-    category: 'Jackets'
+    category: 'Jackets',
+    stock: 3,
+    styledWith: [34, 4, 5, 10]
   },
   {
     id: 3,
+    sku: 'SE-02-003',
     name: 'Precision Jeans',
-    description: 'Sleek jeans with angular stitch detailing',
+    description: 'Elongated split-hem denim with angular seam construction',
     price: 195.0,
     details:
-      'Our Precision Jeans offer meticulous craftsmanship with angular pocket designs and contrast stitching. The slim fit and premium denim create a sophisticated silhouette.',
+      'Tailored from mid-weight washed denim with clean side ankle vents, contrast architectural topstitching and an elongated straight leg.',
     material: 'Premium Denim',
+    weight: '13oz Washed Denim',
+    fit: 'Slim',
+    collection: 'Essentials',
+    modelNote: 'Model is 176 cm / 5\'9" and wears size 30',
     sizes: ['28', '30', '32', '34', '36', '38'],
     colors: ['Black', 'White', 'Gray', 'Blue'],
-    category: 'Jeans'
+    category: 'Jeans',
+    stock: 6,
+    styledWith: [24, 22, 4, 18]
   },
   {
     id: 4,
+    sku: 'SE-04-004',
     name: 'Architectural Boots',
-    description: 'Structured leather boots with a modern edge',
+    description: 'Structured lace-up leather boots with a sculpted sole',
     price: 250.0,
     details:
-      'The Architectural Boots feature a structured design with geometric cutouts and angular heels. Made from premium leather with a comfortable inner lining.',
+      'Constructed in smooth full-grain leather with clean storm welt stitching, angular heel geometry and a supportive padded collar.',
     material: '100% Leather',
+    weight: 'Full-Grain Calfskin',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: 'Heel height 3.8 cm · True to US sizing',
     sizes: ['7', '8', '9', '10', '11', '12'],
     colors: ['Black', 'Gray'],
-    category: 'Shoes'
+    category: 'Shoes',
+    stock: 4,
+    styledWith: [25, 34, 13, 9]
   },
   {
     id: 5,
+    sku: 'SE-04-005',
     name: 'Structure Hat',
-    description: 'Geometric embroidery meets everyday wear',
+    description: 'Six-panel cotton cap with a rigid architectural brim',
     price: 65.0,
     details:
-      'Our Structure Hat combines modern design with everyday functionality. Features a rigid brim and geometric embroidery for a distinctive look.',
+      'Minimal brushed twill six-panel silhouette engineered with a stiffened crown, tonal seam taping and matte metal rear adjuster.',
     material: 'Cotton Blend',
+    weight: '290 GSM Brushed Twill',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: 'Adjustable crown 55–61 cm',
     sizes: ['One Size'],
     colors: ['Black', 'White', 'Gray'],
-    category: 'Accessories'
+    category: 'Accessories',
+    stock: 12,
+    styledWith: [21, 40, 15, 9]
   },
   {
     id: 6,
+    sku: 'SE-03-006',
     name: 'Contour Sweater',
-    description: 'Knitted precision with geometric motifs',
+    description: 'Heavyweight cable-relief knit in a generous relaxed cut',
     price: 185.0,
     details:
-      'The Contour Sweater features precise lines and geometric patterns knitted into premium wool. The relaxed fit and modern silhouette make it a versatile staple.',
+      'Knitted in dense plush wool with sculptural vertical relief channels, deep rib cuffs and a softly dropped shoulder line.',
     material: 'Premium Wool',
+    weight: '5 Gauge Heavy Knit',
+    fit: 'Oversized',
+    collection: 'Utility',
+    modelNote: 'Model is 175 cm / 5\'9" and wears size M',
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
-    colors: ['Black', 'Gray', 'White'],
-    category: 'Sweaters'
+    colors: ['Black', 'Gray', 'White', 'Olive'],
+    category: 'Sweaters',
+    stock: 5,
+    styledWith: [39, 45, 18, 17]
   },
   {
     id: 7,
+    sku: 'SE-01-007',
     name: 'Vertex Blazer',
-    description: 'Clean lines and sharp lapels for impact',
+    description: 'Clean single-breasted tailoring with sharp narrow lapels',
     price: 275.0,
     details:
-      'Our Vertex Blazer offers sharp lines and angular lapels for a modern silhouette. Made from premium wool blend with minimal geometric closure design.',
+      'Structured wool-blend tailoring with crisp padded shoulders, concealed placket closure and fluid cupro lining built to anchor wide trousers.',
     material: 'Wool Blend',
+    weight: '340 GSM Worsted Wool',
+    fit: 'Tailored',
+    collection: 'Tailoring',
+    modelNote: 'Model is 178 cm / 5\'10" and wears size S',
     sizes: ['S', 'M', 'L', 'XL'],
     colors: ['Black', 'Gray'],
-    category: 'Jackets'
+    category: 'Jackets',
+    stock: 2,
+    styledWith: [39, 23, 45, 12]
   },
   {
     id: 8,
+    sku: 'SE-02-008',
     name: 'Axis Dress Shirt',
-    description: 'Diagonal precision in a tailored silhouette',
+    description: 'Crisp cotton poplin shirting with precision collar geometry',
     price: 120.0,
     details:
-      'The Axis Dress Shirt features clean diagonal lines across premium cotton fabric. The tailored cut and geometric cuffs create an architectural appearance.',
+      'Woven from compact long-staple cotton poplin with clean single-needle seams, angled barrel cuffs and a refined architectural collar.',
     material: '100% Cotton',
+    weight: '135 GSM Compact Poplin',
+    fit: 'Tailored',
+    collection: 'Essentials',
+    modelNote: 'Model is 183 cm / 6\'0" and wears size M',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     colors: ['Black', 'White', 'Blue', 'Gray'],
-    category: 'Tops'
+    category: 'Tops',
+    stock: 7,
+    styledWith: [39, 13, 12, 7]
   },
   {
     id: 9,
+    sku: 'SE-04-009',
     name: 'Polygon Backpack',
-    description: 'Form meets function with sharp paneling',
+    description: 'Faceted weather-resistant pack with rigid geometric paneling',
     price: 155.0,
     details:
-      'Our Polygon Backpack combines form and function with its angular panels and geometric compartments. Water-resistant material with angular hardware accents.',
+      'Built from matte weather-resistant ballistic nylon with origami-inspired internal dividers, padded 16-inch sleeve and anodized aluminum clasps.',
     material: 'Water-Resistant Nylon',
+    weight: '420D Coated Nylon',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: '46 × 31 × 17 cm · 22 L capacity',
     sizes: ['Standard'],
-    colors: ['Black', 'Gray'],
-    category: 'Accessories'
+    colors: ['Black', 'Gray', 'Charcoal'],
+    category: 'Bags',
+    stock: 9,
+    styledWith: [40, 15, 21, 16]
   },
   {
     id: 10,
+    sku: 'SE-04-010',
     name: 'Facet Sunglasses',
-    description: 'Geometric shades with UV protection',
+    description: 'Architectural browline frames with smoked gradient lenses',
     price: 95.0,
     details:
-      'The Facet Sunglasses feature geometric frames inspired by modern architecture. UV protection with premium polarized lenses and angular temple design.',
+      'Milled from dense cellulose acetate with brushed metal lower rims, sculpted temple arms and UV400 tinted polycarbonate lenses.',
     material: 'Acetate + Polycarbonate',
+    weight: '34 g · UV400 Lenses',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: 'Lens 50 mm · Bridge 21 mm · Temple 145 mm',
     sizes: ['One Size'],
     colors: ['Black', 'Gray', 'White'],
-    category: 'Accessories'
+    category: 'Accessories',
+    stock: 0,
+    styledWith: [25, 22, 12, 18]
   },
   {
     id: 11,
+    sku: 'SE-03-011',
     name: 'Linear Scarf',
-    description:
-      'Our Linear Scarf brings geometric patterns to soft luxury. Premium cashmere blend with architectural line work and angular fringe details.',
+    description: 'Generously proportioned ribbed wool-cashmere wrap',
     price: 85.0,
     details:
-      'Our Linear Scarf brings geometric patterns to soft luxury. Premium cashmere blend with architectural line work and angular fringe details.',
+      'Spun from a brushed cashmere and merino blend in deep chunky rib stitch that frames coat lapels cleanly in winter wind.',
     material: 'Cashmere Blend',
+    weight: '3 Gauge Ribbed Knit',
+    fit: 'Oversized',
+    collection: 'Utility',
+    modelNote: '215 × 38 cm',
     sizes: ['One Size'],
     colors: ['Black', 'White', 'Gray', 'Blue', 'Red'],
-    category: 'Accessories'
+    category: 'Accessories',
+    stock: 4,
+    styledWith: [25, 2, 6, 45]
   },
   {
     id: 12,
+    sku: 'SE-04-012',
     name: 'Prism Watch',
-    description:
-      'The Prism Watch features faceted glass and angular case design. Swiss movement with a minimalist face and geometric indices for a contemporary look.',
+    description: 'Minimalist matte-case timepiece with curved sapphire glass',
     price: 225.0,
     details:
-      'The Prism Watch features faceted glass and angular case design. Swiss movement with a minimalist face and geometric indices for a contemporary look.',
+      'Machined satin-finish stainless steel case paired with a flush architectural crystal, high-contrast minimalist hands and soft matte strap.',
     material: 'Stainless Steel and Glass',
+    weight: '40 mm Brushed Case',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: 'Case 40 mm · Strap width 20 mm',
     sizes: ['One Size'],
     colors: ['Black', 'White'],
-    category: 'Accessories'
+    category: 'Accessories',
+    stock: 3,
+    styledWith: [7, 8, 22, 16]
   },
   {
     id: 13,
+    sku: 'SE-04-013',
     name: 'Vector Leather Belt',
-    description:
-      'Our Vector Belt offers a modern take on a classic accessory. Premium leather with an angular buckle design and precision edge finishing.',
+    description: 'Full-grain saddle leather strap with squared brushed buckle',
     price: 95.0,
     details:
-      'Our Vector Belt offers a modern take on a classic accessory. Premium leather with an angular buckle design and precision edge finishing.',
+      'Cut from single-piece vegetable-tanned leather with hand-burnished edges, clean keeper loop and an angular solid metal frame buckle.',
     material: 'Genuine Leather',
+    weight: '3.5 mm Bridle Leather',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: 'Width 32 mm · 5 sizing punches',
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: ['Black', 'Gray'],
-    category: 'Accessories'
+    colors: ['Black', 'Gray', 'Espresso'],
+    category: 'Accessories',
+    stock: 6,
+    styledWith: [34, 39, 8, 45]
   },
   {
     id: 14,
+    sku: 'SE-03-014',
     name: 'Grid Pullover',
-    description:
-      'The Grid Pullover features a modern geometric knit pattern. Made from premium cotton blend with a comfortable fit and architectural neckline.',
+    description: 'Tactile cable-and-grid knit sweater with generous sleeves',
     price: 145.0,
     details:
-      'The Grid Pullover features a modern geometric knit pattern. Made from premium cotton blend with a comfortable fit and architectural neckline.',
+      'Heavy-gauge cotton-wool yarn knitted into geometric cable relief panels with extended ribbed cuffs and a cosy architectural collar.',
     material: 'Cotton Blend',
+    weight: '5 Gauge Textured Knit',
+    fit: 'Regular',
+    collection: 'Utility',
+    modelNote: 'Model is 173 cm / 5\'8" and wears size S',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
-    colors: ['Black', 'White', 'Gray'],
-    category: 'Sweaters'
+    colors: ['Black', 'White', 'Gray', 'Stone'],
+    category: 'Sweaters',
+    stock: 5,
+    styledWith: [34, 40, 45, 11]
   },
   {
     id: 15,
+    sku: 'SE-03-015',
     name: 'Angle Running Shoes',
-    description:
-      'Our Angle Running Shoes combine performance with angular design. Responsive cushioning with geometric outsole pattern and dynamic support structure.',
+    description: 'Technical trail-inspired silhouette with geometric chassis',
     price: 195.0,
     details:
-      'Our Angle Running Shoes combine performance with angular design. Responsive cushioning with geometric outsole pattern and dynamic support structure.',
+      'Layered ripstop mesh and matte synthetic overlays mounted on a sculpted high-traction lugged sole with quick-cinch tonal lacing.',
     material: 'Synthetic and Mesh',
+    weight: 'Ripstop + Sculpted EVA',
+    fit: 'Structured',
+    collection: 'Utility',
+    modelNote: 'Drop 10 mm · Fits true to size',
     sizes: ['7', '8', '9', '10', '11', '12'],
     colors: ['Black', 'White', 'Gray', 'Blue'],
-    category: 'Shoes'
+    category: 'Shoes',
+    stock: 8,
+    styledWith: [40, 21, 9, 5]
   },
   {
     id: 16,
+    sku: 'SE-04-016',
     name: 'Tangent Wallet',
-    description:
-      'The Tangent Wallet features clean lines and minimal design. Premium leather with RFID protection and unique geometric closure system.',
+    description: 'Slim folded full-grain leather cardholder with raw edge finish',
     price: 85.0,
     details:
-      'The Tangent Wallet features clean lines and minimal design. Premium leather with RFID protection and unique geometric closure system.',
+      'Compact architectural bifold in tumbled full-grain calfskin with six interior card slots, crisp folded spine and integrated RFID shielding.',
     material: 'Genuine Leather',
+    weight: 'Tumbled Full-Grain Leather',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: '10.5 × 8.2 × 1.1 cm folded',
     sizes: ['One Size'],
-    colors: ['Black', 'Gray'],
-    category: 'Accessories'
+    colors: ['Black', 'Gray', 'Espresso'],
+    category: 'Accessories',
+    stock: 10,
+    styledWith: [9, 13, 12, 18]
   },
   {
     id: 17,
+    sku: 'SE-04-017',
     name: 'Facet Earrings',
-    description:
-      'Our Facet Earrings showcase geometric minimal design. Hypoallergenic materials with architectural shape and angular light reflection.',
+    description: 'Sculpted pendant drops that catch directional light',
     price: 65.0,
     details:
-      'Our Facet Earrings showcase geometric minimal design. Hypoallergenic materials with architectural shape and angular light reflection.',
+      'Hand-finished faceted glass pendants suspended on fine hypoallergenic hooks, offering one restrained flash of colour against monochrome tailoring.',
     material: 'Hypoallergenic Metal',
+    weight: '6 g per pair',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: 'Total drop length 3.2 cm',
     sizes: ['One Size'],
-    colors: ['Black', 'White', 'Gray'],
-    category: 'Accessories'
+    colors: ['Black', 'White', 'Gray', 'Blue'],
+    category: 'Accessories',
+    stock: 4,
+    styledWith: [20, 24, 39, 19]
   },
   {
     id: 18,
+    sku: 'SE-04-018',
     name: 'Apex Shoulder Bag',
-    description:
-      'The Apex Shoulder Bag combines form with function. Angular flap design with premium leather and geometric hardware accents.',
+    description: 'Woven architectural leather tote with sculptural link strap',
     price: 175.0,
     details:
-      'The Apex Shoulder Bag combines form with function. Angular flap design with premium leather and geometric hardware accents.',
+      'Constructed from wide hand-interlaced leather strips creating a bold grid relief, finished with a detachable flat-link metal chain and magnetic top closure.',
     material: 'Leather',
+    weight: 'Woven Smooth Calfskin',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: '36 × 28 × 11 cm · Fits 13-inch laptop',
     sizes: ['One Size'],
-    colors: ['Black', 'White', 'Gray'],
-    category: 'Accessories'
+    colors: ['Black', 'White', 'Gray', 'Espresso'],
+    category: 'Bags',
+    stock: 3,
+    styledWith: [25, 24, 3, 19]
   },
   {
     id: 19,
+    sku: 'SE-04-019',
     name: 'Crest Axio Golden Antique Silmaril Cuff Bracelet',
-    description:
-      'The Crest Cuff Bracelet features a subtly curved design. Crafted from polished metal with an understated elegance.',
+    description: 'Heavy linked metallic cuff with architectural curved geometry',
     price: 89.0,
     details:
-      'The Crest Cuff Bracelet features a subtly curved design. Crafted from polished metal with an understated elegance.',
+      'Cast in substantial polished metal links with a secure clasp and smooth interior bevels designed to sit cleanly over shirt cuffs or bare wrists.',
     material: 'Polished Metal',
+    weight: '48 g Solid Cast Alloy',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: 'Inner length 19 cm · Link width 12 mm',
     sizes: ['One Size'],
     colors: ['Black', 'White'],
-    category: 'Accessories'
+    category: 'Accessories',
+    stock: 1,
+    styledWith: [20, 7, 18, 17]
   },
   {
     id: 20,
+    sku: 'SE-02-020',
     name: 'Drape Front Blouse',
-    description:
-      'The Drape Front Blouse offers an elegant, flowing design. Lightweight fabric with a sophisticated neckline.',
+    description: 'Voluminous crisp cotton blouse with sculpted open collar',
     price: 68.0,
     details:
-      'The Drape Front Blouse offers an elegant, flowing design. Lightweight fabric with a sophisticated neckline.',
-    material: 'Lightweight Fabric',
+      'Cut in airy paper-touch cotton with gathered architectural sleeves, deep cuff plackets and a relaxed collar designed to tuck cleanly into high-waisted wool.',
+    material: 'Lightweight Cotton',
+    weight: '115 GSM Crisp Voile',
+    fit: 'Relaxed',
+    collection: 'Essentials',
+    modelNote: 'Model is 174 cm / 5\'8" and wears size S',
     sizes: ['S', 'M', 'L', 'XL'],
     colors: ['Black', 'White', 'Gray', 'Blue', 'Red'],
-    category: 'Tops'
+    category: 'Tops',
+    stock: 7,
+    styledWith: [39, 3, 18, 17]
+  },
+  // --- BESPOKE STUDIO EDITIONS (AI-GENERATED EDITORIAL PHOTOGRAPHY) ---
+  {
+    id: 21,
+    sku: 'SE-01-021',
+    name: 'Monolith Heavyweight Tee',
+    description: 'Boxy garment-dyed 320 GSM jersey tee with thick rib neck',
+    price: 85.0,
+    details:
+      'Knitted from dense open-end cotton jersey and enzyme-washed for dry architectural structure. Features a broad boxy torso, dropped shoulders and 2.5 cm double-ribbed collar.',
+    material: '100% Heavyweight Cotton',
+    weight: '320 GSM Compact Jersey',
+    fit: 'Oversized',
+    collection: 'Tailoring',
+    modelNote: 'Model is 184 cm / 6\'0" and wears size L',
+    sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+    colors: ['Charcoal', 'Black', 'Bone', 'Stone'],
+    category: 'Tops',
+    stock: 11,
+    styledWith: [34, 40, 45, 9]
+  },
+  {
+    id: 22,
+    sku: 'SE-02-022',
+    name: 'Oblique Poplin Overshirt',
+    description: 'Structured cotton overshirt cut with a diagonal front placket',
+    price: 165.0,
+    details:
+      'Crisp densely woven cotton poplin engineered with an off-axis architectural placket, sharp pointed collar and squared hem meant to wear open or buttoned over jersey.',
+    material: '100% Cotton Poplin',
+    weight: '185 GSM Structured Poplin',
+    fit: 'Relaxed',
+    collection: 'Essentials',
+    modelNote: 'Model is 177 cm / 5\'10" and wears size M',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    colors: ['Slate', 'Black', 'Bone', 'Navy'],
+    category: 'Tops',
+    stock: 6,
+    styledWith: [39, 34, 45, 12]
+  },
+  {
+    id: 23,
+    sku: 'SE-01-023',
+    name: 'Plinth Mock-Neck Top',
+    description: 'Dense matte ribbed long-sleeve base layer with standing collar',
+    price: 95.0,
+    details:
+      'Fine vertical micro-rib jersey that holds a sculptural standing neckline without sagging. Designed to frame sharp wool lapels or stand cleanly on its own.',
+    material: 'Organic Cotton + Elastane',
+    weight: '280 GSM Micro-Rib',
+    fit: 'Slim',
+    collection: 'Tailoring',
+    modelNote: 'Model is 180 cm / 5\'11" and wears size M',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    colors: ['Black', 'Charcoal', 'Bone'],
+    category: 'Tops',
+    stock: 9,
+    styledWith: [25, 7, 39, 45]
+  },
+  {
+    id: 24,
+    sku: 'SE-02-024',
+    name: 'Folded Seam Tank',
+    description: 'Wide-shoulder heavyweight ribbed tank with architectural armholes',
+    price: 70.0,
+    details:
+      'Cut in substantial 2×2 ribbed organic cotton with folded shoulder bindings and a clean straight hem that anchors fluid pleated trousers.',
+    material: '100% Organic Cotton',
+    weight: '310 GSM Heavy Rib',
+    fit: 'Tailored',
+    collection: 'Essentials',
+    modelNote: 'Model is 178 cm / 5\'10" and wears size S',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    colors: ['Bone', 'Black', 'Stone', 'Charcoal'],
+    category: 'Tops',
+    stock: 10,
+    styledWith: [39, 34, 18, 17]
+  },
+  {
+    id: 25,
+    sku: 'SE-01-025',
+    name: 'Cantilever Wool Overcoat',
+    description: 'Full-length double-faced wool overcoat with decisive broad lapels',
+    price: 440.0,
+    details:
+      'Our flagship cold-weather silhouette tailored from 480 GSM double-faced virgin wool. Features architectural wide lapels, deep welt pockets and a dramatic floor-skimming vent.',
+    material: '90% Virgin Wool, 10% Cashmere',
+    weight: '480 GSM Double-Faced Wool',
+    fit: 'Oversized',
+    collection: 'Tailoring',
+    modelNote: 'Model is 179 cm / 5\'10" and wears size M',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    colors: ['Charcoal', 'Black', 'Stone'],
+    category: 'Jackets',
+    stock: 4,
+    styledWith: [23, 39, 45, 11]
+  },
+  {
+    id: 34,
+    sku: 'SE-02-034',
+    name: 'Pillar Wide-Leg Selvedge Jeans',
+    description: '14oz raw indigo architectural wide-leg denim with clean vertical fall',
+    price: 230.0,
+    details:
+      'Loom-state Japanese selvedge denim cut with a high rise and uninterrupted column leg that breaks cleanly over square-toe leather boots.',
+    material: '100% Raw Selvedge Cotton',
+    weight: '14oz Japanese Selvedge',
+    fit: 'Relaxed',
+    collection: 'Essentials',
+    modelNote: 'Model is 183 cm / 6\'0" and wears size 32',
+    sizes: ['28', '30', '32', '34', '36', '38'],
+    colors: ['Indigo', 'Black'],
+    category: 'Jeans',
+    stock: 7,
+    styledWith: [21, 22, 45, 13]
+  },
+  {
+    id: 39,
+    sku: 'SE-02-039',
+    name: 'Column Pleated Wool Trousers',
+    description: 'Fluid wide-leg worsted wool trousers with deep double pleats',
+    price: 245.0,
+    details:
+      'Cut in high-twist virgin wool that drapes like liquid geometry from waist to floor. Features twin inward pleats, concealed hook bar and crisp centre crease.',
+    material: '100% High-Twist Worsted Wool',
+    weight: '290 GSM Tropical Wool',
+    fit: 'Relaxed',
+    collection: 'Essentials',
+    modelNote: 'Model is 178 cm / 5\'10" and wears size S',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    colors: ['Black', 'Charcoal', 'Stone'],
+    category: 'Trousers',
+    stock: 7,
+    styledWith: [25, 7, 24, 45]
+  },
+  {
+    id: 40,
+    sku: 'SE-03-040',
+    name: 'Articulated Cargo Trousers',
+    description: 'Matte ripstop technical trousers with sculptural gusset pockets',
+    price: 210.0,
+    details:
+      'Water-repellent Japanese technical ripstop constructed with folded knee darts, angular bellow pockets and concealed ankle shock-cords for silhouette control.',
+    material: 'Water-Repellent Nylon Ripstop',
+    weight: '195 GSM Technical Ripstop',
+    fit: 'Relaxed',
+    collection: 'Utility',
+    modelNote: 'Model is 182 cm / 6\'0" and wears size M',
+    sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+    colors: ['Olive', 'Black', 'Charcoal'],
+    category: 'Trousers',
+    stock: 8,
+    styledWith: [15, 21, 9, 5]
+  },
+  {
+    id: 45,
+    sku: 'SE-04-045',
+    name: 'Monolith Chelsea Boots',
+    description: 'Square-toe matte calfskin boots mounted on a sculpted lug sole',
+    price: 310.0,
+    details:
+      'Full-grain Italian calfskin pull-on Chelsea boots engineered with an architectural squared toe box, high-density elastic gussets and deeply treaded rubber sole.',
+    material: '100% Full-Grain Calfskin',
+    weight: 'Calfskin + Lugged Rubber',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: 'Sole height 4.2 cm · Shaft height 18 cm',
+    sizes: ['7', '8', '9', '10', '11', '12'],
+    colors: ['Black', 'Espresso'],
+    category: 'Shoes',
+    stock: 6,
+    styledWith: [25, 34, 39, 13]
+  },
+  {
+    id: 26,
+    sku: 'SE-01-026',
+    name: 'Shearline Leather Moto',
+    description: 'Asymmetrical full-grain calfskin moto jacket with sculpted storm lapel',
+    price: 495.0,
+    details:
+      'Tailored from supple 1.2 mm matte full-grain calfskin with an off-axis zip front, wide angular lapel and tonal brushed silver hardware. Lined in matte cupro for effortless layering over heavy jersey or knitwear.',
+    material: '100% Full-Grain Calfskin',
+    weight: '1.2 mm Matte Calfskin',
+    fit: 'Tailored',
+    collection: 'Tailoring',
+    modelNote: 'Model is 178 cm / 5\'10" and wears size S',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    colors: ['Black', 'Charcoal'],
+    category: 'Jackets',
+    stock: 4,
+    styledWith: [23, 36, 46, 49]
+  },
+  {
+    id: 27,
+    sku: 'SE-03-027',
+    name: 'Datum Technical Parka',
+    description: 'Seam-sealed 3-layer ripstop shell parka with sculptural storm hood',
+    price: 340.0,
+    details:
+      'Constructed in matte 3-layer waterproof Japanese nylon ripstop with concealed snap storm placket, articulated utility bellow pockets and drawcord hem toggles built for wet city weather.',
+    material: '3-Layer Nylon Ripstop',
+    weight: '220 GSM Waterproof Ripstop',
+    fit: 'Oversized',
+    collection: 'Utility',
+    modelNote: 'Model is 186 cm / 6\'1" and wears size L',
+    sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+    colors: ['Olive', 'Black', 'Charcoal'],
+    category: 'Jackets',
+    stock: 5,
+    styledWith: [40, 35, 15, 9]
+  },
+  {
+    id: 28,
+    sku: 'SE-02-028',
+    name: 'Meridian Cropped Trench',
+    description: 'Boxy cropped cotton gabardine trench with oversized throat-latch collar',
+    price: 295.0,
+    details:
+      'Woven from dense water-repellent 310 GSM cotton gabardine cut cleanly at the high hip. Finished with a wide storm flap, matte horn buttons and belted cuffs that frame wide-leg wool trousers.',
+    material: '100% Cotton Gabardine',
+    weight: '310 GSM Water-Repellent Gabardine',
+    fit: 'Relaxed',
+    collection: 'Essentials',
+    modelNote: 'Model is 177 cm / 5\'10" and wears size S',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    colors: ['Stone', 'Black', 'Bone'],
+    category: 'Jackets',
+    stock: 6,
+    styledWith: [24, 41, 47, 50]
+  },
+  {
+    id: 30,
+    sku: 'SE-03-030',
+    name: 'Ribbed Funnel-Neck Knit',
+    description: 'Chunky 3-gauge ribbed merino sweater with architectural standing collar',
+    price: 235.0,
+    details:
+      'Heavy fisherman-ribbed extra-fine merino wool knitted for bold vertical texture and structured volume. Features wide dropped sleeves and a tall sculptural funnel neck that shields against cold wind.',
+    material: '100% Extra-Fine Merino Wool',
+    weight: '3 Gauge Heavy Rib Knit',
+    fit: 'Oversized',
+    collection: 'Utility',
+    modelNote: 'Model is 178 cm / 5\'10" and wears size M',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    colors: ['Charcoal', 'Black', 'Stone'],
+    category: 'Sweaters',
+    stock: 7,
+    styledWith: [35, 40, 45, 49]
+  },
+  {
+    id: 31,
+    sku: 'SE-02-031',
+    name: 'Lattice Merino Cardigan',
+    description: 'Relaxed jacquard-knit merino cardigan in geometric stone and charcoal',
+    price: 215.0,
+    details:
+      'Mid-heavy 7-gauge merino wool knitted in an understated architectural lattice motif with clean horn buttons and deep side pockets. Designed to layer smoothly over heavyweight black jersey.',
+    material: '100% Merino Wool',
+    weight: '7 Gauge Jacquard Merino',
+    fit: 'Relaxed',
+    collection: 'Essentials',
+    modelNote: 'Model is 182 cm / 6\'0" and wears size M',
+    sizes: ['S', 'M', 'L', 'XL'],
+    colors: ['Stone', 'Charcoal', 'Black'],
+    category: 'Sweaters',
+    stock: 6,
+    styledWith: [21, 37, 46, 13]
+  },
+  {
+    id: 35,
+    sku: 'SE-03-035',
+    name: 'Seamline Barrel Denim',
+    description: 'Washed charcoal barrel-leg jeans with curved side seams and knee darts',
+    price: 215.0,
+    details:
+      'Cut from substantial 13.5oz enzyme-washed charcoal denim engineered with sweeping curved outer seams and articulated knee darts that sculpt a deliberate rounded architectural leg.',
+    material: '100% Heavy Cotton Denim',
+    weight: '13.5oz Washed Denim',
+    fit: 'Oversized',
+    collection: 'Utility',
+    modelNote: 'Model is 179 cm / 5\'10" and wears size 30',
+    sizes: ['28', '30', '32', '34', '36', '38'],
+    colors: ['Charcoal', 'Black', 'Indigo'],
+    category: 'Jeans',
+    stock: 8,
+    styledWith: [30, 27, 45, 9]
+  },
+  {
+    id: 36,
+    sku: 'SE-01-036',
+    name: 'Tapered Raw Hem Jeans',
+    description: 'Sun-washed slate slim-straight denim finished with raw unhemmed cuffs',
+    price: 180.0,
+    details:
+      'Mid-weight 12.5oz cotton selvedge washed to an architectural concrete slate tone and cut to a clean ankle crop with lock-stitched raw hems that soften subtly with wear.',
+    material: '100% Cotton Selvedge',
+    weight: '12.5oz Slate Denim',
+    fit: 'Slim',
+    collection: 'Tailoring',
+    modelNote: 'Model is 183 cm / 6\'0" and wears size 32',
+    sizes: ['28', '30', '32', '34', '36', '38'],
+    colors: ['Gray', 'Black', 'Slate'],
+    category: 'Jeans',
+    stock: 9,
+    styledWith: [8, 26, 46, 13]
+  },
+  {
+    id: 37,
+    sku: 'SE-02-037',
+    name: 'Pleated Indigo Denim Trousers',
+    description: 'Double-pleated dark rinse indigo denim cut like tailored suiting trousers',
+    price: 225.0,
+    details:
+      'Bridges raw denim permanence with trouser tailoring. Cut in 12oz dark rinse Japanese cotton denim featuring twin front pleats, crisp pressed leg creases and trouser-style slash pockets.',
+    material: '100% Japanese Cotton Denim',
+    weight: '12oz Rinse Denim',
+    fit: 'Relaxed',
+    collection: 'Essentials',
+    modelNote: 'Model is 177 cm / 5\'10" and wears size 30',
+    sizes: ['28', '30', '32', '34', '36', '38'],
+    colors: ['Indigo', 'Black'],
+    category: 'Jeans',
+    stock: 7,
+    styledWith: [22, 31, 47, 49]
+  },
+  {
+    id: 41,
+    sku: 'SE-02-041',
+    name: 'Bias-Cut Draped Culottes',
+    description: 'Cropped wide-leg slate wool-blend culottes with crisp fluid movement',
+    price: 190.0,
+    details:
+      'Engineered in 270 GSM slate virgin wool blend with deep architectural pleats and an airy ankle-grazing cropped hem that moves cleanly over heeled leather boots or slip-on mules.',
+    material: '72% Virgin Wool, 28% Viscose',
+    weight: '270 GSM Drape Wool Blend',
+    fit: 'Oversized',
+    collection: 'Essentials',
+    modelNote: 'Model is 178 cm / 5\'10" and wears size S',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    colors: ['Gray', 'Black', 'Stone'],
+    category: 'Trousers',
+    stock: 8,
+    styledWith: [24, 28, 47, 50]
+  },
+  {
+    id: 42,
+    sku: 'SE-01-042',
+    name: 'Tapered Suit Trousers',
+    description: 'Razor-creased charcoal Italian worsted wool cigarette trousers',
+    price: 220.0,
+    details:
+      'Precision tailored in 310 GSM Italian worsted wool with sharp pressed centre creases, subtle tapered ankle geometry and concealed hook-and-bar waist closure for streamlined formal or daily wear.',
+    material: '100% Worsted Virgin Wool',
+    weight: '310 GSM Italian Wool',
+    fit: 'Tailored',
+    collection: 'Tailoring',
+    modelNote: 'Model is 185 cm / 6\'1" and wears size M',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    colors: ['Charcoal', 'Black', 'Navy'],
+    category: 'Trousers',
+    stock: 6,
+    styledWith: [7, 23, 46, 12]
+  },
+  {
+    id: 46,
+    sku: 'SE-04-046',
+    name: 'Cantilever Stacked Derby',
+    description: 'Brushed calfskin square-toe lace-up derby on a cantilevered architectural sole',
+    price: 285.0,
+    details:
+      'Hand-lasted in velvety matte brushed calfskin set atop a bold squared geometric welt and cantilevered stacked heel block. Balances avant-garde proportion with cushioned leather-lined everyday comfort.',
+    material: '100% Brushed Calfskin',
+    weight: 'Brushed Calfskin + Stacked Sole',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: 'Heel height 4.0 cm · Fits true to US sizing',
+    sizes: ['7', '8', '9', '10', '11', '12'],
+    colors: ['Black', 'Espresso'],
+    category: 'Shoes',
+    stock: 5,
+    styledWith: [26, 42, 36, 49]
+  },
+  {
+    id: 47,
+    sku: 'SE-02-047',
+    name: 'Sculpted Leather Mules',
+    description: 'Smooth espresso-black calfskin square-toe mules with geometric block heel',
+    price: 215.0,
+    details:
+      'Minimalist slip-on mules crafted from unlined-look supple Italian calfskin over an elongated square toe and clean architectural 4.5 cm block heel. Zero visible seams or hardware.',
+    material: '100% Smooth Italian Calfskin',
+    weight: 'Smooth Calfskin + Leather Sole',
+    fit: 'Structured',
+    collection: 'Essentials',
+    modelNote: 'Heel height 4.5 cm · True to US sizing',
+    sizes: ['7', '8', '9', '10', '11', '12'],
+    colors: ['Espresso', 'Black'],
+    category: 'Shoes',
+    stock: 6,
+    styledWith: [41, 28, 37, 50]
+  },
+  {
+    id: 49,
+    sku: 'SE-04-049',
+    name: 'Slab Architectural Tote',
+    description: 'Rigid vertical pebble-grain calfskin tote with recessed handles and zero hardware',
+    price: 320.0,
+    details:
+      'Constructed with reinforced geometric gussets in matte pebble-grain calfskin that stands upright cleanly on its own. Fits a 16-inch laptop effortlessly with a suede-bonded interior pocket.',
+    material: '100% Pebble-Grain Calfskin',
+    weight: 'Structured Pebble Calfskin',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: '41 × 33 × 13 cm · Fits 16-inch laptop',
+    sizes: ['One Size'],
+    colors: ['Black', 'Charcoal'],
+    category: 'Bags',
+    stock: 5,
+    styledWith: [25, 26, 42, 46]
+  },
+  {
+    id: 50,
+    sku: 'SE-04-050',
+    name: 'Foldover Origami Clutch',
+    description: 'Sculpted vegetable-tanned oxblood-espresso leather clutch with crisp folded seams',
+    price: 210.0,
+    details:
+      'Folded from a continuous architectural pattern of smooth vegetable-tanned calfskin with hidden magnetic flap closure, tonal painted edges and suede interior lining.',
+    material: '100% Vegetable-Tanned Calfskin',
+    weight: 'Smooth Vegetable-Tanned Leather',
+    fit: 'Structured',
+    collection: 'Objects',
+    modelNote: '29 × 17 × 6 cm · Concealed magnetic closure',
+    sizes: ['One Size'],
+    colors: ['Espresso', 'Black'],
+    category: 'Bags',
+    stock: 4,
+    styledWith: [28, 41, 47, 17]
   }
-].map(function (product, index) {
+];
+
+export const products = rawProducts.map(function (product, index) {
+  var releaseDate = new Date(Date.UTC(2026, 0, 1 + index));
+
   return Object.assign({}, product, {
     image: 'img/p' + product.id,
-    releasedAt: '2026-01-' + String(index + 1).padStart(2, '0'),
-    stock: productStock[index]
+    releasedAt: releaseDate.toISOString().slice(0, 10)
   });
 });
 
 export const categoryLinks = [
-  { name: 'Tops', image: 'img/p1' },
-  { name: 'Jackets', image: 'img/p2' },
-  { name: 'Jeans', image: 'img/p3' },
-  { name: 'Sweaters', image: 'img/p6' },
-  { name: 'Shoes', image: 'img/p4' },
-  { name: 'Accessories', image: 'img/p5' }
+  { name: 'Tops', image: 'img/p21' },
+  { name: 'Jackets', image: 'img/p25' },
+  { name: 'Sweaters', image: 'img/p30' },
+  { name: 'Jeans', image: 'img/p34' },
+  { name: 'Trousers', image: 'img/p39' },
+  { name: 'Shoes', image: 'img/p45' },
+  { name: 'Bags', image: 'img/p49' },
+  { name: 'Accessories', image: 'img/p10' }
 ];
 
 function getProductOptions(property) {
@@ -280,10 +868,15 @@ function getProductOptions(property) {
 export const filterOptions = {
   sizes: getProductOptions('sizes'),
   colors: getProductOptions('colors'),
-  categories: getProductOptions('category'),
+  categories: categoryLinks.map(function (category) {
+    return category.name;
+  }),
+  collections: ['Tailoring', 'Essentials', 'Utility', 'Objects'],
+  fits: ['Slim', 'Tailored', 'Regular', 'Relaxed', 'Oversized', 'Structured'],
   priceRanges: [
     { label: 'Under $100', min: 0, max: 99.99 },
     { label: '$100 to $200', min: 100, max: 200 },
-    { label: 'Over $200', min: 200.01, max: Infinity }
+    { label: '$200 to $300', min: 200.01, max: 300 },
+    { label: 'Over $300', min: 300.01, max: Infinity }
   ]
 };

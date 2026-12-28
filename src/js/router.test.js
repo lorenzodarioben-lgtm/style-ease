@@ -29,6 +29,12 @@ describe('route titles', function () {
   it('returns meaningful titles for primary routes', function () {
     expect(getRouteTitle({ path: '/' })).toBe('Style Ease - Modern Fashion');
     expect(getRouteTitle({ path: '/products', query: {} })).toBe('Product Catalogue - Style Ease');
+    expect(getRouteTitle({ path: '/collections' })).toBe('Collections - Style Ease');
+    expect(getRouteTitle({ path: '/collections/tailoring', params: { slug: 'tailoring' } })).toBe(
+      'Tailoring - Style Ease'
+    );
+    expect(getRouteTitle({ path: '/lookbook' })).toBe('The Lookbook - Style Ease');
+    expect(getRouteTitle({ path: '/archive' })).toBe('The Archive - Style Ease');
     expect(getRouteTitle({ path: '/cart' })).toBe('Shopping Bag - Style Ease');
     expect(getRouteTitle({ path: '/compare' })).toBe('Compare Styles - Style Ease');
     expect(getRouteTitle({ path: '/wishlist' })).toBe('Wishlist - Style Ease');
@@ -62,7 +68,7 @@ describe('route titles', function () {
       return route.component;
     });
 
-    expect(pageRoutes).toHaveLength(9);
+    expect(pageRoutes).toHaveLength(13);
     expect(
       pageRoutes.every(function (route) {
         return typeof route.component === 'function';

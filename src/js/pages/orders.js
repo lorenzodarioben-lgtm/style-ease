@@ -1,9 +1,17 @@
 import '../../css/commerce.css';
 import { formatPrice } from '../utils/catalog-utils.js';
+import { getPackagingOption, getShippingOption } from '../utils/commerce.js';
+
+const DEMO_TIMELINE = [
+  { id: 'logged', label: 'Order logged' },
+  { id: 'prep', label: 'Atelier prep' },
+  { id: 'check', label: 'Quality check' },
+  { id: 'dispatch', label: 'Demo dispatched' }
+];
 
 export default {
   name: 'OrdersPage',
-  emits: ['clear-demo-data'],
+  emits: ['clear-demo-data', 'reorder-order'],
   props: {
     orders: {
       type: Array,
@@ -15,7 +23,8 @@ export default {
   data: function () {
     return {
       isClearConfirmationVisible: false,
-      printingReceiptId: ''
+      printingReceiptId: '',
+      timelineStages: DEMO_TIMELINE
     };
   },
   mounted: function () {
@@ -48,6 +57,29 @@ export default {
     },
     formatPrice: function (price) {
       return formatPrice(price);
+    },
+    packagingLabel: function (order) {
+      return order && order.packagingOption ? getPackagingOption(order.packagingOption).label : '';
+    },
+    shippingLabel: function (order) {
+      return order && order.shippingMethod ? getShippingOption(order.shippingMethod).label : '';
+    },
+    simulatedStageIndex: function (order) {
+      if (!order || !order.createdAt) {
+        return 1;
+      }
+
+      var ageMinutes = Math.max(0, (Date.now() - Date.parse(order.createdAt)) / 60000);
+
+      if (Number.isNaN(ageMinutes) || ageMinutes < 1) {
+        return 1;
+      }
+
+      if (ageMinutes < 15) {
+        return 2;
+      }
+
+      return 3;
     },
     openClearDemoData: function () {
       this.isClearConfirmationVisible = true;
@@ -127,6 +159,9 @@ export default {
       });
 
       return true;
+    },
+    reorderItems: function (order) {
+      this.$emit('reorder-order', order);
     }
   },
   template: `
@@ -150,14 +185,42 @@ export default {
           <div class="receipt-content">
             <h2>Receipt</h2>
             <p>This browser-local record is a demo receipt, not a completed purchase.</p>
+
+            <div class="order-timeline" aria-label="Simulated demo fulfillment timeline">
+              <p class="timeline-caption">Simulated demo progress</p>
+              <ol>
+                <li
+                  v-for="(stage, idx) in timelineStages"
+                  :key="stage.id"
+                  :class="{ complete: idx < simulatedStageIndex(order), active: idx === simulatedStageIndex(order) }"
+                >
+                  {{ stage.label }}
+                </li>
+              </ol>
+            </div>
+
             <p>Delivery: {{ formatDelivery(order) }}</p>
+            <p v-if="shippingLabel(order)">Courier: {{ shippingLabel(order) }}</p>
+            <p v-if="packagingLabel(order)">Packaging: {{ packagingLabel(order) }}</p>
+            <p v-if="order.giftNote">Gift note: “{{ order.giftNote }}”</p>
             <ul>
               <li v-for="item in order.items" :key="item.id + item.selectedSize + item.selectedColor">
                 {{ item.quantity }} × {{ item.name }} ({{ item.selectedSize }}, {{ item.selectedColor }}) — {{ formatPrice(item.price * item.quantity) }}
               </li>
             </ul>
-            <p><strong>Total: {{ formatPrice(order.total) }}</strong></p>
-            <button class="button button-outline print-receipt" type="button" @click="printReceipt(order)">Print receipt</button>
+            <dl v-if="order.subtotal !== undefined" class="summary-lines receipt-breakdown">
+              <div><dt>Subtotal</dt><dd>{{ formatPrice(order.subtotal) }}</dd></div>
+              <div v-if="order.discount > 0"><dt>Promo ({{ order.promoCode }})</dt><dd>−{{ formatPrice(order.discount) }}</dd></div>
+              <div v-if="order.shippingMethod"><dt>{{ shippingLabel(order) }}</dt><dd>{{ order.shippingCost === 0 ? 'Complimentary' : formatPrice(order.shippingCost) }}</dd></div>
+              <div v-if="order.packagingCost > 0"><dt>{{ packagingLabel(order) }}</dt><dd>{{ formatPrice(order.packagingCost) }}</dd></div>
+              <div class="summary-total"><dt>Total</dt><dd>{{ formatPrice(order.total) }}</dd></div>
+            </dl>
+            <p v-else><strong>Total: {{ formatPrice(order.total) }}</strong></p>
+
+            <div class="receipt-actions">
+              <button class="button button-outline print-receipt" type="button" @click="printReceipt(order)">Print receipt</button>
+              <button class="button reorder-receipt" type="button" @click="reorderItems(order)">Reorder items to bag</button>
+            </div>
           </div>
         </details>
       </section>

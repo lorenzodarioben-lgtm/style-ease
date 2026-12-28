@@ -2,6 +2,7 @@ import { filterOptions } from '../data/catalog.js';
 import { createEmptyFilters } from './catalog-utils.js';
 
 const SORT_OPTIONS = ['featured', 'newest', 'price-asc', 'price-desc', 'name'];
+const VIEW_OPTIONS = ['grid', 'editorial', 'index', 'globe'];
 const CATEGORY_ALIASES = {
   'T-Shirts': 'Tops'
 };
@@ -49,6 +50,14 @@ export function createCatalogueQuery(state) {
     query.category = writeList(filters.category);
   }
 
+  if (filters.collection && filters.collection.length) {
+    query.collection = writeList(filters.collection);
+  }
+
+  if (filters.fit && filters.fit.length) {
+    query.fit = writeList(filters.fit);
+  }
+
   if (filters.size && filters.size.length) {
     query.size = writeList(filters.size);
   }
@@ -69,6 +78,10 @@ export function createCatalogueQuery(state) {
     query.sort = state.sortBy;
   }
 
+  if (state.viewMode && state.viewMode !== 'grid' && VIEW_OPTIONS.indexOf(state.viewMode) > -1) {
+    query.view = state.viewMode;
+  }
+
   if (Number(state.currentPage) > 1) {
     query.page = String(state.currentPage);
   }
@@ -79,18 +92,21 @@ export function createCatalogueQuery(state) {
 export function readCatalogueQuery(query) {
   var source = query || {};
   var page = Number.parseInt(asString(source.page), 10);
-  var sortBy = asString(source.sort);
+  var view = asString(source.view);
 
   return {
     currentPage: Number.isFinite(page) && page > 0 ? page : 1,
     filters: {
       category: readList(source.category, filterOptions.categories, CATEGORY_ALIASES),
+      collection: readList(source.collection, filterOptions.collections),
       color: readList(source.color, filterOptions.colors),
+      fit: readList(source.fit, filterOptions.fits),
       inStock: asString(source.inStock) === '1',
       priceRange: readPriceRange(source.price),
       size: readList(source.size, filterOptions.sizes)
     },
     searchQuery: asString(source.q).trim(),
-    sortBy: SORT_OPTIONS.indexOf(sortBy) > -1 ? sortBy : 'featured'
+    sortBy: SORT_OPTIONS.indexOf(asString(source.sort)) > -1 ? asString(source.sort) : 'featured',
+    viewMode: VIEW_OPTIONS.indexOf(view) > -1 ? view : 'grid'
   };
 }

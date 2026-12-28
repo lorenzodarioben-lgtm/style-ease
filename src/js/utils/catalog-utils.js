@@ -1,4 +1,5 @@
 import { products } from '../data/catalog.js';
+import { formatMoney } from './commerce.js';
 
 const REVIEW_STORAGE_PREFIX = 'reviews-product-';
 const DEFAULT_TRUNCATE_LENGTH = 20;
@@ -36,6 +37,8 @@ export function createEmptyFilters() {
     size: [],
     color: [],
     category: [],
+    collection: [],
+    fit: [],
     inStock: false,
     priceRange: null
   };
@@ -195,9 +198,7 @@ export function findProductById(productId) {
 }
 
 export function formatPrice(price) {
-  var amount = Number(price);
-
-  return '$' + (Number.isFinite(amount) ? amount : 0).toFixed(2);
+  return formatMoney(price);
 }
 
 export function getDefaultSize(product) {
@@ -231,6 +232,8 @@ export function productMatchesFilters(product, filters) {
   var selectedSizes = Array.isArray(activeFilters.size) ? activeFilters.size : [];
   var selectedColors = Array.isArray(activeFilters.color) ? activeFilters.color : [];
   var selectedCategories = Array.isArray(activeFilters.category) ? activeFilters.category : [];
+  var selectedCollections = Array.isArray(activeFilters.collection) ? activeFilters.collection : [];
+  var selectedFits = Array.isArray(activeFilters.fit) ? activeFilters.fit : [];
   var inStockOnly = activeFilters.inStock === true;
   var priceRange = activeFilters.priceRange;
 
@@ -249,12 +252,38 @@ export function productMatchesFilters(product, filters) {
   var matchesCategory =
     selectedCategories.length === 0 || selectedCategories.indexOf(product.category) > -1;
 
+  var matchesCollection =
+    selectedCollections.length === 0 || selectedCollections.indexOf(product.collection) > -1;
+
+  var matchesFit = selectedFits.length === 0 || selectedFits.indexOf(product.fit) > -1;
+
   var minPrice = priceRange && Number.isFinite(priceRange.min) ? priceRange.min : -Infinity;
   var maxPrice = priceRange && Number.isFinite(priceRange.max) ? priceRange.max : Infinity;
   var matchesPrice = !priceRange || (product.price >= minPrice && product.price <= maxPrice);
   var matchesAvailability = !inStockOnly || getProductStock(product) > 0;
 
-  return matchesSize && matchesColor && matchesCategory && matchesPrice && matchesAvailability;
+  return (
+    matchesSize &&
+    matchesColor &&
+    matchesCategory &&
+    matchesCollection &&
+    matchesFit &&
+    matchesPrice &&
+    matchesAvailability
+  );
+}
+
+export function countFacetMatches(productList, searchQuery, filters, facetKey, candidateValue) {
+  var baseFilters = Object.assign(createEmptyFilters(), filters || {});
+  var probeFilters = Object.assign({}, baseFilters);
+
+  if (facetKey === 'priceRange') {
+    probeFilters.priceRange = candidateValue;
+  } else {
+    probeFilters[facetKey] = [candidateValue];
+  }
+
+  return filterProducts(productList, searchQuery, probeFilters).length;
 }
 
 export function productMatchesSearch(product, searchQuery) {
@@ -270,10 +299,14 @@ export function productMatchesSearch(product, searchQuery) {
 
   var searchableValues = [
     product.name,
+    product.sku,
     product.description,
     product.details,
     product.category,
-    product.material
+    product.collection,
+    product.fit,
+    product.material,
+    product.weight
   ]
     .concat(Array.isArray(product.colors) ? product.colors : [])
     .concat(Array.isArray(product.sizes) ? product.sizes : [])

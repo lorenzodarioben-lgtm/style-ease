@@ -1,4 +1,5 @@
 import { calculateCartTotal, createCartItem, findProductById } from '../utils/catalog-utils.js';
+import { calculateOrderBreakdown } from '../utils/commerce.js';
 
 export const STOREFRONT_STORAGE_KEY = 'style-ease-storefront-v1';
 const STOREFRONT_STORAGE_VERSION = 1;
@@ -139,13 +140,44 @@ function readOrder(item) {
     return null;
   }
 
-  return {
+  var subtotal = calculateCartTotal(items);
+  var hasMeta = Boolean(
+    item.promoCode ||
+    item.shippingMethod ||
+    item.packagingOption ||
+    (typeof item.giftNote === 'string' && item.giftNote.trim())
+  );
+  var breakdown = hasMeta
+    ? calculateOrderBreakdown({
+        packagingOption: item.packagingOption || 'standard',
+        promoCode: item.promoCode || '',
+        shippingMethod: item.shippingMethod || 'standard',
+        subtotal: subtotal
+      })
+    : null;
+  var record = {
     createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
     id: item.id,
     items: items,
     paymentMethod: PAYMENT_METHODS.indexOf(item.paymentMethod) > -1 ? item.paymentMethod : 'credit',
-    total: calculateCartTotal(items)
+    total: breakdown ? breakdown.total : subtotal
   };
+
+  if (breakdown) {
+    record.subtotal = breakdown.subtotal;
+    record.discount = breakdown.discount;
+    record.promoCode = breakdown.promoCode;
+    record.shippingCost = breakdown.shippingCost;
+    record.shippingMethod = breakdown.shippingMethod;
+    record.packagingCost = breakdown.packagingCost;
+    record.packagingOption = breakdown.packagingOption;
+  }
+
+  if (typeof item.giftNote === 'string' && item.giftNote.trim()) {
+    record.giftNote = item.giftNote.trim().slice(0, 160);
+  }
+
+  return record;
 }
 
 function writeOrder(order) {
@@ -159,14 +191,45 @@ function writeOrder(order) {
     return null;
   }
 
-  return {
+  var subtotal = calculateCartTotal(items);
+  var hasMeta = Boolean(
+    order.promoCode ||
+    order.shippingMethod ||
+    order.packagingOption ||
+    (typeof order.giftNote === 'string' && order.giftNote.trim())
+  );
+  var breakdown = hasMeta
+    ? calculateOrderBreakdown({
+        packagingOption: order.packagingOption || 'standard',
+        promoCode: order.promoCode || '',
+        shippingMethod: order.shippingMethod || 'standard',
+        subtotal: subtotal
+      })
+    : null;
+  var serialized = {
     createdAt: typeof order.createdAt === 'string' ? order.createdAt : '',
     id: order.id,
     items: items,
     paymentMethod:
       PAYMENT_METHODS.indexOf(order.paymentMethod) > -1 ? order.paymentMethod : 'credit',
-    total: calculateCartTotal(items)
+    total: breakdown ? breakdown.total : subtotal
   };
+
+  if (breakdown) {
+    serialized.subtotal = breakdown.subtotal;
+    serialized.discount = breakdown.discount;
+    serialized.promoCode = breakdown.promoCode;
+    serialized.shippingCost = breakdown.shippingCost;
+    serialized.shippingMethod = breakdown.shippingMethod;
+    serialized.packagingCost = breakdown.packagingCost;
+    serialized.packagingOption = breakdown.packagingOption;
+  }
+
+  if (typeof order.giftNote === 'string' && order.giftNote.trim()) {
+    serialized.giftNote = order.giftNote.trim().slice(0, 160);
+  }
+
+  return serialized;
 }
 
 export function readStorefrontState(storage) {

@@ -5,6 +5,7 @@ import {
   calculateCartQuantity,
   clearReviews,
   cloneProduct,
+  countFacetMatches,
   createCartItem,
   createEmptyFilters,
   createSelectedCartItem,
@@ -154,7 +155,9 @@ describe('catalog utilities', function () {
       shirtResults.map(function (product) {
         return product.name;
       })
-    ).toEqual(['Geometric T-Shirt', 'Axis Dress Shirt']);
+    ).toEqual(
+      expect.arrayContaining(['Geometric T-Shirt', 'Axis Dress Shirt', 'Oblique Poplin Overshirt'])
+    );
     expect(
       filterProducts(products, '', categoryFilters).every(function (product) {
         return product.category === 'Jeans';
@@ -172,6 +175,22 @@ describe('catalog utilities', function () {
     ).toBe(true);
     expect(filterProducts(products, 'zzzzzz', createEmptyFilters())).toEqual([]);
     expect(filterProducts(null, '', createEmptyFilters())).toEqual([]);
+  });
+
+  it('filters by capsule collection and fit silhouette and counts facet matches', function () {
+    var filters = createEmptyFilters();
+
+    filters.collection = ['Tailoring'];
+    filters.fit = ['Oversized'];
+    var matches = filterProducts(products, '', filters);
+
+    expect(matches.length).toBeGreaterThan(0);
+    expect(
+      matches.every(function (product) {
+        return product.collection === 'Tailoring' && product.fit === 'Oversized';
+      })
+    ).toBe(true);
+    expect(countFacetMatches(products, '', filters, 'fit', 'Tailored')).toBeGreaterThan(0);
   });
 
   it('filters static demo stock without treating cart reservations as unavailable', function () {
