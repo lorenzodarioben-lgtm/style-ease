@@ -293,26 +293,31 @@ export default {
                 </router-link>
               </li>
               <li :style="{ '--i': 4 }">
+                <router-link to="/studio" :aria-current="isCurrentRoute('/studio') ? 'page' : null" @click="closeMenu">
+                  Studio
+                </router-link>
+              </li>
+              <li :style="{ '--i': 5 }">
                 <router-link to="/archive" :aria-current="isCurrentRoute('/archive') ? 'page' : null" @click="closeMenu">
                   Archive
                 </router-link>
               </li>
-              <li :style="{ '--i': 5 }">
+              <li :style="{ '--i': 6 }">
                 <router-link to="/wishlist" :aria-current="isCurrentRoute('/wishlist') ? 'page' : null" @click="closeMenu">
                   Wishlist <span v-if="wishlistCount" class="menu-count">{{ wishlistCount }}</span>
                 </router-link>
               </li>
-              <li :style="{ '--i': 6 }">
+              <li :style="{ '--i': 7 }">
                 <router-link to="/compare" :aria-current="isCurrentRoute('/compare') ? 'page' : null" :aria-label="comparisonLinkLabel" @click="closeMenu">
                   Compare <span v-if="comparisonCount" class="menu-count" aria-hidden="true" :data-count="comparisonCount"></span>
                 </router-link>
               </li>
-              <li :style="{ '--i': 7 }">
+              <li :style="{ '--i': 8 }">
                 <router-link to="/orders" :aria-current="isCurrentRoute('/orders') ? 'page' : null" @click="closeMenu">
                   Receipts
                 </router-link>
               </li>
-              <li :style="{ '--i': 8 }">
+              <li :style="{ '--i': 9 }">
                 <router-link to="/cart" :aria-current="isCurrentRoute('/cart') ? 'page' : null" @click="closeMenu">
                   Bag
                 </router-link>
@@ -379,6 +384,7 @@ export default {
         <router-link to="/products" class="header-link" :aria-current="isCurrentRoute('/products') ? 'page' : null">Shop</router-link>
         <router-link to="/collections" class="header-link" :aria-current="$route.path.indexOf('/collections') === 0 ? 'page' : null">Collections</router-link>
         <router-link to="/lookbook" class="header-link header-link-extra" :aria-current="isCurrentRoute('/lookbook') ? 'page' : null">Lookbook</router-link>
+        <router-link to="/studio" class="header-link header-link-extra" :aria-current="isCurrentRoute('/studio') ? 'page' : null">Studio</router-link>
         <router-link to="/archive" class="header-link header-link-extra" :aria-current="isCurrentRoute('/archive') ? 'page' : null">Archive</router-link>
         <router-link to="/wishlist" class="header-link" :aria-current="isCurrentRoute('/wishlist') ? 'page' : null" :aria-label="wishlistLinkLabel">
           Wishlist <span class="header-count" aria-hidden="true"><transition name="count"><span v-if="wishlistCount" :key="wishlistCount">{{ wishlistCount }}</span></transition></span>

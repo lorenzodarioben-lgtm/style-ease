@@ -8,6 +8,7 @@ import {
   getProductStock
 } from '../utils/catalog-utils.js';
 import { playConfirm, playPeel, playTick } from '../utils/sound.js';
+import { buildStudioRoute } from '../utils/studio.js';
 
 function clampPeel(value) {
   return Math.max(0, Math.min(100, Math.round(value * 10) / 10));
@@ -104,6 +105,14 @@ export default {
       return this.resolvedPins.filter(function (pin) {
         return pin.available;
       });
+    },
+    studioRemixRoute: function () {
+      return buildStudioRoute(
+        this.resolvedPins.map(function (pin) {
+          return pin.product.id;
+        }),
+        this.spread.title
+      );
     },
     totalPrice: function () {
       return this.availablePins.reduce(function (sum, pin) {
@@ -471,6 +480,9 @@ export default {
             >
               Add Full Look to Bag
             </button>
+            <router-link :to="studioRemixRoute" class="text-button">
+              Open in Studio
+            </router-link>
             <router-link v-if="showCapsuleLink && capsuleSlug" :to="'/collections/' + capsuleSlug" class="text-button">
               Explore {{ spread.capsule }}
             </router-link>

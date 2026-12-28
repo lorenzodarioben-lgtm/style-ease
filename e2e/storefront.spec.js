@@ -82,6 +82,7 @@ test('has no automated accessibility violations on primary routes and navigation
     '/#/collections',
     '/#/collections/tailoring',
     '/#/lookbook',
+    '/#/studio',
     '/#/archive',
     '/#/product/1',
     '/#/product/25',
@@ -137,6 +138,7 @@ test('keeps every page within the viewport, from small phones to wide screens', 
     'collections',
     'collections/tailoring',
     'lookbook',
+    'studio',
     'archive',
     'product/1',
     'product/19',
@@ -251,4 +253,30 @@ test('supports seamless lookbook peel on home, catalogue globe mode, spatial arc
   await paletteInput.fill('The Archive');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'The Archive' })).toBeVisible();
+});
+
+test('composes and saves an outfit in Style Studio into Wishlist Saved Looks and inspects via PDP Lightbox', async ({
+  page
+}) => {
+  await page.goto('/#/product/26');
+  await expect(page.getByRole('heading', { level: 1, name: 'Shearline Leather Moto' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Full View' }).click();
+  var lightbox = page.getByRole('dialog', { name: /Studio inspection lightbox/i });
+  await expect(lightbox).toBeVisible();
+  await lightbox.getByRole('button', { name: '2.5× Zoom' }).click();
+  await expect(lightbox.getByRole('button', { name: '1× Fit' })).toBeVisible();
+  await lightbox.getByRole('button', { name: 'Next piece' }).click();
+  await page.keyboard.press('Escape');
+  await expect(lightbox).toBeHidden();
+
+  await page.getByRole('link', { name: 'Style in Studio' }).click();
+  await expect(page.getByRole('heading', { name: 'Style Studio' })).toBeVisible();
+  await expect(page).toHaveURL(/#\/studio\?items=/);
+
+  var titleInput = page.getByLabel('Name your look');
+  await titleInput.fill('Atelier Moto Study');
+  await page.getByRole('button', { name: 'Save Look' }).click();
+  await page.goto('/#/wishlist?tab=looks');
+  await expect(page.getByRole('link', { name: 'Atelier Moto Study', exact: true })).toBeVisible();
 });

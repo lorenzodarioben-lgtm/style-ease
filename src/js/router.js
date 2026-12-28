@@ -120,6 +120,10 @@ export function getRouteTitle(route) {
     return 'The Archive - ' + APP_TITLE;
   }
 
+  if (route.path === '/studio') {
+    return 'Style Studio - ' + APP_TITLE;
+  }
+
   if (route.path.indexOf('/collections/') === 0) {
     var collection = findCollectionBySlug(route.params.slug);
 
@@ -198,6 +202,12 @@ export const routes = [
     path: '/archive',
     component: function () {
       return import('./pages/archive.js');
+    }
+  },
+  {
+    path: '/studio',
+    component: function () {
+      return import('./pages/studio.js');
     }
   },
   {

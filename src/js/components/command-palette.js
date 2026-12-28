@@ -131,6 +131,15 @@ export default {
       var actions = [
         {
           action: 'route',
+          badge: 'ST',
+          id: 'action-studio',
+          meta: 'Compose outfits across all 96 pieces',
+          right: 'Atelier',
+          title: 'Style Studio',
+          to: '/studio'
+        },
+        {
+          action: 'route',
           badge: 'AR',
           id: 'action-archive',
           meta: 'Full-screen interactive garment gallery',
@@ -142,7 +151,7 @@ export default {
           action: 'route',
           badge: 'LB',
           id: 'action-lookbook',
-          meta: 'Six seasonal shoppable spreads',
+          meta: 'Eight seasonal shoppable spreads',
           right: 'Editorial',
           title: 'The Lookbook',
           to: '/lookbook'

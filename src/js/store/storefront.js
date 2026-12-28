@@ -69,6 +69,43 @@ function replaceCollection(collection, nextItems) {
   collection.splice.apply(collection, [0, collection.length].concat(nextItems));
 }
 
+function sanitizeSavedLook(look) {
+  if (!look || typeof look !== 'object' || !Array.isArray(look.itemIds)) {
+    return null;
+  }
+
+  var itemIds = [];
+  var seen = {};
+
+  look.itemIds.forEach(function (rawId) {
+    var id = Number(rawId);
+
+    if (Number.isInteger(id) && !seen[id] && findProductById(id)) {
+      seen[id] = true;
+      itemIds.push(id);
+    }
+  });
+
+  if (!itemIds.length) {
+    return null;
+  }
+
+  var title =
+    typeof look.title === 'string' && look.title.trim()
+      ? look.title.trim().replace(/\s+/g, ' ').slice(0, 60)
+      : 'Studio Look';
+
+  return {
+    createdAt: typeof look.createdAt === 'string' && look.createdAt ? look.createdAt : new Date().toISOString(),
+    id:
+      typeof look.id === 'string' && look.id.trim()
+        ? look.id.trim()
+        : 'LOOK-' + Date.now().toString(36).toUpperCase() + '-' + itemIds[0],
+    itemIds: itemIds.slice(0, 5),
+    title: title
+  };
+}
+
 export function createStorefrontStore(initialState) {
   var initial = initialState || {};
   var listeners = [];
@@ -81,6 +118,9 @@ export function createStorefrontStore(initialState) {
       typeof initial.packagingOption === 'string' ? initial.packagingOption : 'standard',
     promoCode: typeof initial.promoCode === 'string' ? normalizePromoCode(initial.promoCode) : '',
     recentlyViewed: cloneItems(initial.recentlyViewed),
+    savedLooks: Array.isArray(initial.savedLooks)
+      ? initial.savedLooks.map(sanitizeSavedLook).filter(Boolean).slice(0, 16)
+      : [],
     searchInput: typeof initial.searchInput === 'string' ? initial.searchInput : '',
     searchQuery: typeof initial.searchQuery === 'string' ? initial.searchQuery : '',
     shippingMethod:
@@ -206,11 +246,15 @@ export function createStorefrontStore(initialState) {
       var nextWishlist = Array.isArray(next.wishlist)
         ? next.wishlist.map(createWishlistItem).filter(Boolean)
         : [];
+      var nextSavedLooks = Array.isArray(next.savedLooks)
+        ? next.savedLooks.map(sanitizeSavedLook).filter(Boolean).slice(0, 16)
+        : [];
 
       replaceCollection(state.cart, restoreCartItems(next.cart));
       replaceCollection(state.comparison, cloneItems(next.comparison).slice(0, 3));
       replaceCollection(state.orders, Array.isArray(next.orders) ? next.orders.slice(0, 12) : []);
       replaceCollection(state.recentlyViewed, cloneItems(next.recentlyViewed).slice(0, 6));
+      replaceCollection(state.savedLooks, nextSavedLooks);
       replaceCollection(state.wishlist, nextWishlist);
       return true;
     },
@@ -222,11 +266,49 @@ export function createStorefrontStore(initialState) {
       state.packagingOption = 'standard';
       state.promoCode = '';
       state.recentlyViewed.splice(0);
+      state.savedLooks.splice(0);
       state.searchInput = '';
       state.searchQuery = '';
       state.shippingMethod = 'standard';
       state.wishlist.splice(0);
       notify();
+    },
+    saveLook: function (look) {
+      var sanitized = sanitizeSavedLook(look);
+
+      if (!sanitized) {
+        return null;
+      }
+
+      var signature = sanitized.title.toLowerCase() + '::' + sanitized.itemIds.join(',');
+      var duplicateIdx = state.savedLooks.findIndex(function (existing) {
+        return (
+          existing.id === sanitized.id ||
+          existing.title.toLowerCase() + '::' + existing.itemIds.join(',') === signature
+        );
+      });
+
+      if (duplicateIdx > -1) {
+        state.savedLooks.splice(duplicateIdx, 1);
+      }
+
+      state.savedLooks.unshift(sanitized);
+      state.savedLooks.splice(16);
+      notify();
+      return sanitized;
+    },
+    removeSavedLook: function (lookId) {
+      var index = state.savedLooks.findIndex(function (item) {
+        return item.id === lookId;
+      });
+
+      if (index === -1) {
+        return false;
+      }
+
+      state.savedLooks.splice(index, 1);
+      notify();
+      return true;
     },
     createOrder: function (details) {
       if (!details || !Array.isArray(details.items) || details.items.length === 0) {

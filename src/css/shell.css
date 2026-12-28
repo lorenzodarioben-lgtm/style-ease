@@ -3,8 +3,8 @@
   background: var(--black);
   border-bottom: 1px solid var(--line);
   display: grid;
-  gap: 20px;
-  grid-template-columns: repeat(7, auto) 1fr auto auto;
+  gap: 18px;
+  grid-template-columns: repeat(8, auto) 1fr auto auto;
   height: var(--header);
   padding-inline: var(--gutter);
   position: sticky;
@@ -499,7 +499,7 @@
   line-height: 30px;
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1220px) {
   .site-header {
     grid-template-columns: repeat(5, auto) 1fr auto auto;
   }

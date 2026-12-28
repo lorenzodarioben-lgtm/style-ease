@@ -53,7 +53,7 @@ export default {
       return this.store.state.comparison.length;
     },
     wishlistCount: function () {
-      return this.store.state.wishlist.length;
+      return this.store.state.wishlist.length + this.store.state.savedLooks.length;
     }
   },
   created: function () {
@@ -335,6 +335,25 @@ export default {
     removeFromWishlist: function (productId) {
       this.store.removeWishlistItem(productId);
     },
+    saveLook: function (look) {
+      var saved = this.store.saveLook(look);
+
+      if (saved && this.$refs.toast && typeof this.$refs.toast.show === 'function') {
+        playConfirm();
+        this.$refs.toast.show('“' + saved.title + '” saved to Wishlist.', {
+          actionLabel: 'View Looks',
+          duration: ADDED_TOAST_DURATION_MS,
+          onAction: function () {
+            this.$router.push({ path: '/wishlist', query: { tab: 'looks' } });
+          }.bind(this)
+        });
+      }
+
+      return saved;
+    },
+    removeSavedLook: function (lookId) {
+      return this.store.removeSavedLook(lookId);
+    },
     saveCartItemForLater: function (index) {
       var item = this.store.state.cart[index];
 
@@ -474,6 +493,7 @@ export default {
             :packaging-option="store.state.packagingOption"
             :promo-code="store.state.promoCode"
             :recently-viewed="store.state.recentlyViewed"
+            :saved-looks="store.state.savedLooks"
             :search-query="store.state.searchQuery"
             :shipping-method="store.state.shippingMethod"
             :wishlist="store.state.wishlist"
@@ -488,8 +508,10 @@ export default {
             @move-wishlist-item-to-cart="moveWishlistItemToCart"
             @remove-from-cart="removeFromCart"
             @remove-from-wishlist="removeFromWishlist"
+            @remove-saved-look="removeSavedLook"
             @reorder-order="reorderOrder"
             @save-cart-item-for-later="saveCartItemForLater"
+            @save-look="saveLook"
             @set-gift-note="setGiftNote"
             @set-packaging="setPackagingOption"
             @set-shipping="setShippingMethod"

@@ -120,6 +120,44 @@ function readRecentItem(item) {
   return readWishlistItem(item);
 }
 
+function readSavedLook(look) {
+  if (!look || typeof look !== 'object' || !Array.isArray(look.itemIds)) {
+    return null;
+  }
+
+  var itemIds = [];
+  var seen = {};
+
+  look.itemIds.forEach(function (rawId) {
+    var id = Number(rawId);
+
+    if (Number.isInteger(id) && !seen[id] && findProductById(id)) {
+      seen[id] = true;
+      itemIds.push(id);
+    }
+  });
+
+  if (!itemIds.length) {
+    return null;
+  }
+
+  var title =
+    typeof look.title === 'string' && look.title.trim()
+      ? look.title.trim().slice(0, 60)
+      : 'Saved Studio Look';
+
+  return {
+    createdAt: typeof look.createdAt === 'string' ? look.createdAt : '',
+    id: typeof look.id === 'string' && look.id.trim() ? look.id.trim() : 'LOOK-' + itemIds.join('-'),
+    itemIds: itemIds.slice(0, 5),
+    title: title
+  };
+}
+
+function writeSavedLook(look) {
+  return readSavedLook(look);
+}
+
 function hasLegacyCustomerData(orders) {
   return (
     Array.isArray(orders) &&
@@ -257,6 +295,9 @@ export function readStorefrontState(storage) {
       recentlyViewed: Array.isArray(saved.recentlyViewed)
         ? saved.recentlyViewed.map(readRecentItem).filter(Boolean).slice(0, 6)
         : [],
+      savedLooks: Array.isArray(saved.savedLooks)
+        ? saved.savedLooks.map(readSavedLook).filter(Boolean).slice(0, 16)
+        : [],
       wishlist: Array.isArray(saved.wishlist)
         ? saved.wishlist.map(readWishlistItem).filter(Boolean)
         : []
@@ -306,6 +347,9 @@ export function saveStorefrontState(state, storage) {
   var orders = Array.isArray(state.orders)
     ? state.orders.map(writeOrder).filter(Boolean).slice(0, 12)
     : [];
+  var savedLooks = Array.isArray(state.savedLooks)
+    ? state.savedLooks.map(writeSavedLook).filter(Boolean).slice(0, 16)
+    : [];
 
   try {
     browserStorage.setItem(
@@ -316,6 +360,7 @@ export function saveStorefrontState(state, storage) {
         comparison: comparison,
         orders: orders,
         recentlyViewed: recentlyViewed,
+        savedLooks: savedLooks,
         wishlist: wishlist
       })
     );

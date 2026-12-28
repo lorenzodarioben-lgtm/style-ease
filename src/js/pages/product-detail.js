@@ -25,8 +25,12 @@ import {
   supportsFitFinder
 } from '../data/sizing.js';
 import { setMeasurementUnit, userPreferences } from '../utils/commerce.js';
+import { buildProductStudioRoute } from '../utils/studio.js';
+import { createFollower, hasFinePointer, prefersReducedMotion } from '../motion.js';
+import { playTick } from '../utils/sound.js';
 import { closeDialog } from '../dialog.js';
 import HeartButton from '../components/heart-button.js';
+import StudioLightbox from '../components/optical-loupe.js';
 import RecentlyViewed from '../components/recently-viewed.js';
 import ProductImage from '../components/product-image.js';
 
@@ -53,7 +57,8 @@ export default {
   components: {
     HeartButton,
     ProductImage,
-    RecentlyViewed
+    RecentlyViewed,
+    StudioLightbox
   },
   emits: [
     'add-to-cart',
@@ -96,6 +101,9 @@ export default {
       fitScale: FIT_SCALE,
       fitWeightKg: 70,
       isAdded: false,
+      isLightboxOpen: false,
+      loupeActive: false,
+      loupeArmed: false,
       newReview: createEmptyReview(),
       preferences: userPreferences,
       previewRating: 0,
@@ -205,6 +213,12 @@ export default {
         })
         .filter(Boolean);
     },
+    lightboxItems: function () {
+      return this.product ? [this.product].concat(this.styledWithProducts) : [];
+    },
+    studioRoute: function () {
+      return buildProductStudioRoute(this.product);
+    },
     relatedStyles: function () {
       var product = this.product;
 
@@ -268,8 +282,18 @@ export default {
       return 'Selected size ' + size + ', colour ' + color + '.';
     }
   },
+  mounted: function () {
+    if (hasFinePointer() && !prefersReducedMotion()) {
+      this.loupeFollower = createFollower(this.renderLoupe, 12);
+    }
+  },
   beforeUnmount: function () {
     clearTimeout(this.addedTimer);
+
+    if (this.loupeFollower) {
+      this.loupeFollower.stop();
+      this.loupeFollower = null;
+    }
   },
   watch: {
     // Confirms on the button itself, and only once the bag has really accepted the style.
@@ -325,6 +349,9 @@ export default {
 
       this.product = product || null;
       this.isAdded = false;
+      this.isLightboxOpen = false;
+      this.loupeActive = false;
+      this.loupeArmed = false;
       this.previewRating = 0;
       this.reviewStatus = '';
       this.showsColour = false;
@@ -343,6 +370,99 @@ export default {
       this.selectedColor = product.colors[0] || '';
       this.selectedSize = getDefaultSize(product);
       this.$emit('view-product', product);
+    },
+    openLightbox: function () {
+      playTick(1.1);
+      this.loupeActive = false;
+      this.isLightboxOpen = true;
+    },
+    closeLightbox: function () {
+      this.isLightboxOpen = false;
+    },
+    toggleLoupe: function () {
+      playTick(1.08);
+      this.loupeArmed = !this.loupeArmed;
+
+      if (!this.loupeArmed) {
+        this.loupeActive = false;
+      }
+    },
+    onPhotoClick: function (event) {
+      if (event.target && event.target.closest && event.target.closest('.pdp-media-controls')) {
+        return;
+      }
+
+      if (this.loupeArmed) {
+        return;
+      }
+
+      this.openLightbox();
+    },
+    onPhotoPointerMove: function (event) {
+      if (!this.loupeArmed || event.pointerType !== 'mouse') {
+        return;
+      }
+
+      if (event.target && event.target.closest && event.target.closest('.pdp-media-controls')) {
+        this.loupeActive = false;
+        return;
+      }
+
+      var host = this.$refs && this.$refs.photoStage;
+
+      if (!host) {
+        return;
+      }
+
+      var rect = host.getBoundingClientRect();
+      var x = event.clientX - rect.left;
+      var y = event.clientY - rect.top;
+
+      this.loupeActive = true;
+
+      if (this.loupeFollower) {
+        this.loupeFollower.to(x, y);
+      } else {
+        this.renderLoupe(x, y);
+      }
+    },
+    onPhotoPointerLeave: function () {
+      this.loupeActive = false;
+    },
+    renderLoupe: function (x, y) {
+      var host = this.$refs && this.$refs.photoStage;
+      var lens = this.$refs && this.$refs.loupeLens;
+
+      if (!host || !lens || !this.product) {
+        return;
+      }
+
+      var rect = host.getBoundingClientRect();
+
+      if (rect.width <= 0 || rect.height <= 0) {
+        return;
+      }
+
+      var zoom = 2.5;
+      var half = 108;
+      var natRatio = 0.8;
+      var boxRatio = rect.width / rect.height;
+      var drawW = boxRatio > natRatio ? rect.width : rect.height * natRatio;
+      var drawH = boxRatio > natRatio ? rect.width / natRatio : rect.height;
+      var offX = (rect.width - drawW) * 0.5;
+      var offY = (rect.height - drawH) * 0.5;
+      var bgW = drawW * zoom;
+      var bgH = drawH * zoom;
+      var bgX = half - (x - offX) * zoom;
+      var bgY = half - (y - offY) * zoom;
+      var suffix = this.showsColour ? '-c.webp' : '-960.webp';
+      var url = 'url("' + import.meta.env.BASE_URL + this.product.image + suffix + '")';
+
+      lens.style.backgroundImage = url;
+      lens.style.backgroundSize = bgW.toFixed(1) + 'px ' + bgH.toFixed(1) + 'px';
+      lens.style.backgroundPosition = bgX.toFixed(1) + 'px ' + bgY.toFixed(1) + 'px';
+      lens.style.transform =
+        'translate3d(' + (x - half).toFixed(1) + 'px, ' + (y - half).toFixed(1) + 'px, 0)';
     },
     // Only a mouse can hover. A finger would leave the preview stuck on.
     previewStar: function (event, star) {
@@ -469,7 +589,14 @@ export default {
       <div class="container product-page" v-if="product">
 
         <div class="product-detail">
-          <div class="product-detail-image">
+          <div
+            ref="photoStage"
+            class="product-detail-image"
+            :class="{ 'is-loupe-armed': loupeArmed, 'is-clickable-stage': !loupeArmed }"
+            @click="onPhotoClick"
+            @pointermove="onPhotoPointerMove"
+            @pointerleave="onPhotoPointerLeave"
+          >
             <product-image
               :key="product.id"
               :src="product.image"
@@ -481,14 +608,42 @@ export default {
               fetch-priority="high"
               sizes="(max-width: 768px) 100vw, 50vw"
             ></product-image>
-            <button
-              class="colour-toggle"
-              type="button"
-              :aria-pressed="String(showsColour)"
-              @click="showsColour = !showsColour"
+
+            <div
+              ref="loupeLens"
+              class="optical-lens"
+              :class="{ 'is-visible': loupeArmed && loupeActive }"
+              aria-hidden="true"
             >
-              See it in colour
-            </button>
+              <span class="optical-lens-tag">2.5×</span>
+            </div>
+
+            <div class="pdp-media-controls">
+              <button
+                class="colour-toggle"
+                type="button"
+                :aria-pressed="String(showsColour)"
+                @click="showsColour = !showsColour"
+              >
+                See it in colour
+              </button>
+              <button
+                class="loupe-toggle"
+                type="button"
+                :aria-pressed="String(loupeArmed)"
+                @click="toggleLoupe"
+              >
+                Inspect 2.5×
+              </button>
+              <button
+                class="lightbox-trigger"
+                type="button"
+                aria-haspopup="dialog"
+                @click="openLightbox"
+              >
+                Full View
+              </button>
+            </div>
           </div>
 
           <div class="product-detail-info">
@@ -597,6 +752,7 @@ export default {
             </div>
 
             <div class="secondary-actions">
+              <router-link class="text-button" :to="studioRoute">Style in Studio</router-link>
               <button
                 class="text-button compare-toggle"
                 type="button"
@@ -863,6 +1019,13 @@ export default {
           section-id="recently-viewed-title"
           title="Recently viewed"
         ></recently-viewed>
+
+        <studio-lightbox
+          :initial-colour="showsColour"
+          :is-open="isLightboxOpen"
+          :items="lightboxItems"
+          @close="closeLightbox"
+        ></studio-lightbox>
       </div>
 
       <div class="container empty-state" v-else>

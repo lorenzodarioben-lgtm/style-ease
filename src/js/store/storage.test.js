@@ -41,6 +41,7 @@ describe('storefront session storage', function () {
       comparison: [expect.objectContaining({ id: 4 })],
       orders: [],
       recentlyViewed: [expect.objectContaining({ id: 3 })],
+      savedLooks: [],
       wishlist: [
         expect.objectContaining({ id: 2 }),
         expect.objectContaining({ id: 4, selectedColor: 'Black', selectedSize: '9' })
@@ -56,7 +57,14 @@ describe('storefront session storage', function () {
       readStorefrontState(
         createStorage(JSON.stringify({ version: 1, cart: [{ id: 999 }], wishlist: [{ id: 999 }] }))
       )
-    ).toEqual({ cart: [], comparison: [], orders: [], recentlyViewed: [], wishlist: [] });
+    ).toEqual({
+      cart: [],
+      comparison: [],
+      orders: [],
+      recentlyViewed: [],
+      savedLooks: [],
+      wishlist: []
+    });
   });
 
   it('restores only safe monetary values and recalculates receipt totals', function () {
@@ -132,6 +140,7 @@ describe('storefront session storage', function () {
         comparison: [],
         orders: [],
         recentlyViewed: [],
+        savedLooks: [],
         wishlist: [{ id: 2 }, { id: 4, selectedSize: '9', selectedColor: 'Black' }, { id: 1 }]
       })
     );
