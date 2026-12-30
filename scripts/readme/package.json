@@ -1,0 +1,9 @@
+{
+  "name": "style-ease-readme-artwork",
+  "private": true,
+  "type": "module",
+  "description": "Draws the pictures in README.md. Not part of the site.",
+  "dependencies": {
+    "fontkit": "2.0.4"
+  }
+}
